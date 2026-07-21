@@ -929,6 +929,110 @@
       background-color: var(--red);
       box-shadow: 0 0 4px var(--red);
     }
+    /* MOCK TEST ANALYZER CSS */
+    .mock-rec-box {
+      border-left: 4px solid var(--primary-color);
+      padding: 0.75rem;
+      background-color: var(--bg-input);
+      border-radius: 0.75rem;
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      line-height: 1.45;
+    }
+    
+    .mock-rec-box.ready {
+      border-left-color: var(--green);
+    }
+    
+    .mock-rec-box.not-ready {
+      border-left-color: var(--yellow);
+    }
+
+    .mock-history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .mock-history-item:active {
+      transform: scale(0.98);
+    }
+
+    .question-row-container {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 0.5rem;
+      background-color: var(--bg-input);
+      margin-bottom: 1rem;
+    }
+
+    .question-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 0.5rem;
+      align-items: center;
+      padding: 0.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .question-row:last-child {
+      border-bottom: none;
+    }
+    
+    .pill-selector {
+      display: flex;
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      overflow: hidden;
+      background-color: var(--bg-card);
+    }
+
+    .pill-btn {
+      background: none;
+      border: none;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pill-btn:not(:last-child) {
+      border-right: 1px solid var(--border-color);
+    }
+
+    .pill-btn.selected-correct {
+      background-color: var(--green-bg);
+      color: var(--green);
+    }
+
+    .pill-btn.selected-wrong {
+      background-color: var(--red-bg);
+      color: var(--red);
+    }
+
+    .pill-btn.selected-skipped {
+      background-color: var(--grey-bg);
+      color: var(--text-muted);
+    }
+    
+    @media (max-width: 420px) {
+      .question-row {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+        padding: 0.65rem 0.25rem;
+      }
+    }
   </style>
 </head>
 <body>
@@ -992,6 +1096,43 @@
         </div>
         <div id="heatmaps-container">
           <!-- Grouped syllabus grids populated here -->
+        </div>
+      </div>
+    <!-- MODULE 1.5: MOCKS -->
+    <section id="screen-mocks" class="app-screen">
+      <!-- 1. Next Test Recommendation Panel -->
+      <div class="card" style="padding: 1rem;">
+        <div class="focus-panel-header" style="border-bottom: none; margin-bottom: 0;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--accent-color)" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <h3>Mock Test Recommendations</h3>
+        </div>
+        <div id="mock-recommendations-box">
+          <!-- Dynamically populated recommendations -->
+        </div>
+      </div>
+
+      <!-- 2. Performance Trends SVG Chart -->
+      <div class="card" style="padding: 1rem;">
+        <div class="focus-panel-header">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--primary-color)" stroke-width="2.5"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+          <h3>Mock Performance Trends</h3>
+        </div>
+        <div style="position: relative; margin-top: 1rem;">
+          <div id="mock-chart-tooltip" class="chart-tooltip" style="display: none;"></div>
+          <div id="mocks-chart-container"></div>
+        </div>
+      </div>
+
+      <!-- 3. Log a Mock Test & Mock History -->
+      <div class="card" style="padding: 1rem;">
+        <button class="btn btn-primary" style="width: 100%; margin-bottom: 1.25rem;" onclick="openLogMockModal()">Log New Mock Test</button>
+        
+        <div class="focus-panel-header" style="border-bottom: none; margin-bottom: 0.5rem;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--text-color)" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          <h3>Mock Test History</h3>
+        </div>
+        <div id="mock-history-list">
+          <!-- Dynamically populated mock logs list -->
         </div>
       </div>
     </section>
@@ -1096,6 +1237,10 @@
     <button class="nav-item" id="nav-dashboard" onclick="changeActiveTab('dashboard')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
       <span>Dashboard</span>
+    </button>
+    <button class="nav-item" id="nav-mocks" onclick="changeActiveTab('mocks')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+      <span>Mocks</span>
     </button>
     <button class="nav-item" id="nav-trends" onclick="changeActiveTab('trends')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
@@ -1240,6 +1385,93 @@
     </div>
   </div>
 
+  <!-- Log Mock Test Modal -->
+  <div class="modal-overlay" id="modal-log-mock" style="display: none;">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size: 1.2rem;">Log New Mock Test</h2>
+        </div>
+        <button class="modal-close-btn" onclick="closeLogMockModal()">&times;</button>
+      </div>
+
+      <div class="form-group">
+        <label for="mock-input-name">Mock Test Name / Source</label>
+        <input type="text" id="mock-input-name" class="form-input" placeholder="e.g. ICAI RTP Jan 2027">
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+        <div class="form-group">
+          <label for="mock-input-paper">Scope / Paper</label>
+          <select id="mock-input-paper" class="form-select" onchange="handleMockPaperChange(this.value)">
+            <option value="Paper 1 – Accounting">Paper 1 – Accounting</option>
+            <option value="Paper 2 – Business Laws">Paper 2 – Business Laws</option>
+            <option value="Paper 3 – Quantitative Aptitude">Paper 3 – Quantitative Aptitude</option>
+            <option value="Paper 4 – Business Economics">Paper 4 – Business Economics</option>
+            <option value="Full Test">Full Combined Mock</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="mock-input-date">Test Date</label>
+          <input type="date" id="mock-input-date" class="form-input">
+        </div>
+      </div>
+
+      <div style="margin-top: 1rem; border-top: 1px solid var(--border-color); padding-top: 1rem;">
+        <label style="font-weight: 600;">Questions Result Logger</label>
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; margin-bottom: 0.75rem;">
+          <button class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; min-height: 2.25rem; flex: 1;" onclick="addMockQuestionRow()">+ Add Row</button>
+          <button class="btn btn-secondary" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; min-height: 2.25rem; flex: 1.5;" onclick="bulkAddMockQuestions(20)">+ Add 20 Rows</button>
+          <button class="btn btn-danger" style="padding: 0.4rem 0.75rem; font-size: 0.8rem; min-height: 2.25rem; flex: 1; background-color: var(--red-bg); color: var(--red);" onclick="clearMockQuestions()">Clear</button>
+        </div>
+
+        <div id="mock-questions-container" class="question-row-container">
+          <!-- Dynamically appended rows -->
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem; margin-top: 1.25rem;">
+        <button class="btn btn-primary" style="flex: 2;" onclick="saveMockTestLog()">Save Mock Test</button>
+        <button class="btn btn-secondary" style="flex: 1;" onclick="closeLogMockModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mock Test Detail Breakdown Modal -->
+  <div class="modal-overlay" id="modal-mock-detail" style="display: none;">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <div>
+          <div class="modal-header-sub" id="mock-detail-paper-name">Paper 1</div>
+          <h2 id="mock-detail-title">Mock Test Title</h2>
+        </div>
+        <button class="modal-close-btn" onclick="closeMockDetailModal()">&times;</button>
+      </div>
+
+      <div style="margin-bottom: 1.25rem; display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <span class="badge" id="mock-detail-score-badge" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Score: --%</span>
+        <span class="badge badge-untested" id="mock-detail-date-badge">Date: --</span>
+      </div>
+
+      <div class="form-group">
+        <label style="font-weight: 600;">Chapter-wise Accuracy Breakdown</label>
+        <div id="mock-detail-breakdown-list" style="margin-top: 0.5rem; max-height: 180px; overflow-y: auto; background-color: var(--bg-input); border: 1px solid var(--border-color); border-radius: 0.75rem; padding: 0.5rem;">
+          <!-- Dynamically populated accuracy items -->
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 1.25rem;">
+        <label for="mock-detail-note">What went wrong / Review Notes</label>
+        <textarea id="mock-detail-note" class="form-textarea" placeholder="e.g. silly mistakes in BRS, need to practice formula recall..." style="height: 90px;"></textarea>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem; margin-top: 1.25rem;">
+        <button class="btn btn-primary" style="flex: 2;" onclick="saveMockDetailNotes()">Save Review Notes</button>
+        <button class="btn btn-secondary" style="flex: 1;" onclick="closeMockDetailModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- APPLICATION LOGIC SCRIPT -->
   <script>
     // Helper to safely parse local date strings consistently across browsers (especially iOS/mobile)
@@ -1374,7 +1606,8 @@
       examDate: "2026-11-15",
       darkMode: true,
       papers: JSON.parse(JSON.stringify(defaultSyllabus)),
-      snapshots: []
+      snapshots: [],
+      mocks: []
     };
 
     // Check if localStorage is available and accessible (prevents crash on mobile file:// views)
@@ -1390,6 +1623,10 @@
 
     function migrateStateForScheduler() {
       let migrated = false;
+      if (!state.mocks) {
+        state.mocks = [];
+        migrated = true;
+      }
       for (const pId in state.papers) {
         state.papers[pId].chapters.forEach(ch => {
           if (ch.lastStudiedDate === undefined) {
@@ -1654,6 +1891,9 @@
       } else if (tabId === "dashboard") {
         applyOverdueDecay();
         renderDashboard();
+      } else if (tabId === "mocks") {
+        applyOverdueDecay();
+        renderMockTests();
       } else if (tabId === "trends") {
         renderTrendsCurve();
       } else if (tabId === "settings") {
@@ -2452,6 +2692,7 @@
         setThemeMode(state.darkMode !== false);
         renderTodayRevisions();
         renderDashboard();
+        renderMockTests();
         showToast("Import Successful ✓");
       }
       closeImportModal();
@@ -2770,10 +3011,579 @@
       document.getElementById("modal-reset-2").style.display = "none";
     }
 
+    function closeResetModal2() {
+      document.getElementById("modal-reset-2").style.display = "none";
+    }
+
+    // MOCK TEST RENDERERS & LOGIC
+    function renderMockTests() {
+      renderMockRecommendations();
+      renderMockTrendsChart();
+      renderMockHistoryList();
+    }
+
+    function renderMockRecommendations() {
+      const container = document.getElementById("mock-recommendations-box");
+      if (!container) return;
+
+      container.innerHTML = "";
+      let overallReady = true;
+      let paperReadyCount = 0;
+
+      const paperIds = ["P1", "P2", "P3", "P4"];
+      let html = "";
+
+      paperIds.forEach(pId => {
+        const paper = state.papers[pId];
+        if (!paper) return;
+
+        const activeChapters = paper.chapters.filter(c => c.visible !== false);
+        let weakChapters = [];
+
+        activeChapters.forEach(ch => {
+          const scoreMetrics = calculateChapterScore(ch);
+          if (scoreMetrics.score < 60) {
+            weakChapters.push(ch.title);
+          }
+        });
+
+        const paperShortName = paper.title.split('–')[1] || paper.title;
+
+        if (weakChapters.length > 0) {
+          overallReady = false;
+          html += `
+            <div class="mock-rec-box not-ready" style="margin-bottom: 0.5rem;">
+              <strong>${pId} – ${paperShortName}:</strong> Not ready for a Full Test yet — take a Chapter Test on the following weak chapters first:
+              <ul style="margin: 0.25rem 0 0 1rem; padding-left: 0.5rem; font-size: 0.8rem; color: var(--accent-color);">
+                ${weakChapters.map(name => `<li>${name}</li>`).join('')}
+              </ul>
+            </div>
+          `;
+        } else {
+          paperReadyCount++;
+          html += `
+            <div class="mock-rec-box ready" style="margin-bottom: 0.5rem;">
+              <strong>${pId} – ${paperShortName}:</strong> Ready for a Full Mock! (All active chapters scoring 60%+)
+            </div>
+          `;
+        }
+      });
+
+      if (overallReady && paperReadyCount === 4) {
+        html = `
+          <div class="mock-rec-box ready" style="margin-bottom: 0.75rem; background-color: var(--green-bg); font-weight: 600; font-size: 0.95rem; border-left-color: var(--green);">
+            🎉 Ready for a Full Combined Mock! All 4 papers have cleared the 60% readiness benchmark.
+          </div>
+        ` + html;
+      }
+
+      container.innerHTML = html || "<p style='font-size:0.85rem; color:var(--text-muted);'>No syllabus content configured.</p>";
+    }
+
+    function renderMockTrendsChart() {
+      const container = document.getElementById("mocks-chart-container");
+      if (!container) return;
+
+      const mocks = state.mocks || [];
+      if (mocks.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="padding: 1.5rem 0;">
+            <p>No logged mocks found. Log your first mock test to see accuracy trends.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const sortedMocks = [...mocks].sort((a, b) => parseLocalDate(a.date) - parseLocalDate(b.date));
+
+      const width = container.clientWidth || 450;
+      const height = 200;
+      const padLeft = 35;
+      const padRight = 15;
+      const padTop = 15;
+      const padBottom = 30;
+      const cWidth = width - padLeft - padRight;
+      const cHeight = height - padTop - padBottom;
+
+      const lines = {
+        "Paper 1 – Accounting": { color: "#6366f1", points: [] },
+        "Paper 2 – Business Laws": { color: "#10b981", points: [] },
+        "Paper 3 – Quantitative Aptitude": { color: "#f59e0b", points: [] },
+        "Paper 4 – Business Economics": { color: "#ef4444", points: [] },
+        "Full Test": { color: "#3b82f6", points: [] }
+      };
+
+      sortedMocks.forEach((mock, idx) => {
+        const totalQ = mock.questions.length;
+        if (totalQ === 0) return;
+        const correctQ = mock.questions.filter(q => q.result === "Correct").length;
+        const scorePct = (correctQ / totalQ) * 100;
+
+        const x = padLeft + (idx / Math.max(1, sortedMocks.length - 1)) * cWidth;
+        const y = padTop + cHeight - (scorePct / 100) * cHeight;
+
+        const pt = { x, y, score: scorePct, name: mock.name, date: mock.date };
+
+        if (lines[mock.paper]) {
+          lines[mock.paper].points.push(pt);
+        } else if (mock.paper === "Full Test") {
+          lines["Full Test"].points.push(pt);
+        }
+      });
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" style="overflow: visible;">`;
+      
+      const ticks = [0, 25, 50, 75, 100];
+      ticks.forEach(t => {
+        const y = padTop + cHeight - (t / 100) * cHeight;
+        svg += `
+          <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="var(--border-color)" stroke-width="1" stroke-dasharray="3,3" />
+          <text x="${padLeft - 8}" y="${y + 3}" fill="var(--text-muted)" font-size="9" text-anchor="end">${t}%</text>
+        `;
+      });
+
+      for (const lineKey in lines) {
+        const line = lines[lineKey];
+        if (line.points.length === 0) continue;
+
+        if (line.points.length > 1) {
+          let pathD = "";
+          line.points.forEach((pt, i) => {
+            if (i === 0) pathD += `M ${pt.x} ${pt.y}`;
+            else pathD += ` L ${pt.x} ${pt.y}`;
+          });
+          svg += `<path d="${pathD}" fill="none" stroke="${line.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
+        }
+
+        line.points.forEach(pt => {
+          svg += `
+            <circle cx="${pt.x}" cy="${pt.y}" r="4.5" fill="var(--bg-card)" stroke="${line.color}" stroke-width="2" class="chart-point" 
+              onclick="showMockChartTooltip(event, ${pt.x}, ${pt.y}, '${pt.name.replace(/'/g, "\\'")}', '${pt.date}', ${pt.score})" />
+          `;
+        });
+      }
+
+      sortedMocks.forEach((mock, idx) => {
+        const x = padLeft + (idx / Math.max(1, sortedMocks.length - 1)) * cWidth;
+        const dateObj = parseLocalDate(mock.date);
+        const label = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+        
+        if (sortedMocks.length <= 5 || idx === 0 || idx === sortedMocks.length - 1 || idx === Math.floor(sortedMocks.length / 2)) {
+          svg += `
+            <text x="${x}" y="${height - 8}" fill="var(--text-muted)" font-size="8" text-anchor="middle">${label}</text>
+          `;
+        }
+      });
+
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    function showMockChartTooltip(event, x, y, name, date, score) {
+      event.stopPropagation();
+      const tooltip = document.getElementById("mock-chart-tooltip");
+      if (!tooltip) return;
+
+      const dateObj = parseLocalDate(date);
+      const formattedDate = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+      tooltip.style.display = "block";
+      tooltip.innerHTML = `<strong>${name}</strong><br>Score: <strong>${Math.round(score)}%</strong><br><span style="font-size:0.7rem; color:var(--text-muted);">${formattedDate}</span>`;
+      
+      const tooltipRect = tooltip.getBoundingClientRect();
+      tooltip.style.left = `${x - tooltipRect.width / 2}px`;
+      tooltip.style.top = `${y - tooltipRect.height - 10}px`;
+
+      if (window.mockTooltipTimeout) clearTimeout(window.mockTooltipTimeout);
+      window.mockTooltipTimeout = setTimeout(() => {
+        tooltip.style.display = "none";
+      }, 3000);
+    }
+
+    function renderMockHistoryList() {
+      const container = document.getElementById("mock-history-list");
+      if (!container) return;
+
+      const mocks = state.mocks || [];
+      if (mocks.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="padding: 1rem 0;">
+            <p>No mock test logs recorded yet.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const sortedHistory = [...mocks].sort((a, b) => parseLocalDate(b.date) - parseLocalDate(a.date));
+
+      let html = "";
+      sortedHistory.forEach(mock => {
+        const total = mock.questions.length;
+        const correct = mock.questions.filter(q => q.result === "Correct").length;
+        const scorePct = total > 0 ? Math.round((correct / total) * 100) : 0;
+        
+        const paperShortName = mock.paper === "Full Test" ? "Full Mock" : (mock.paper.split('–')[1] || mock.paper).trim();
+        const dateObj = parseLocalDate(mock.date);
+        const dateLabel = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+        html += `
+          <div class="mock-history-item" onclick="openMockDetailModal('${mock.id}')">
+            <div style="flex: 1; padding-right: 0.5rem;">
+              <h4 style="font-size: 0.9rem; font-weight: 600; margin: 0;">${mock.name}</h4>
+              <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem;">
+                ${paperShortName} &bull; ${dateLabel}
+              </div>
+            </div>
+            <div class="focus-score" style="background-color: var(--primary-color); color: white; border-radius: 0.5rem; font-size: 0.85rem; font-weight: 700; padding: 0.25rem 0.5rem; text-align: center;">
+              ${scorePct}%
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    let mockQuestionRows = [];
+
+    function handleMockPaperChange(paperVal) {
+      mockQuestionRows.forEach(row => {
+        if (paperVal !== "Full Test") {
+          row.paperId = paperVal === "Paper 1 – Accounting" ? "P1" :
+                        paperVal === "Paper 2 – Business Laws" ? "P2" :
+                        paperVal === "Paper 3 – Quantitative Aptitude" ? "P3" : "P4";
+        }
+        row.chapterId = "";
+      });
+      renderMockQuestionRowsUI();
+    }
+
+    function addMockQuestionRow() {
+      const scopePaper = document.getElementById("mock-input-paper").value;
+      let paperId = "P1";
+      if (scopePaper !== "Full Test") {
+        paperId = scopePaper === "Paper 1 – Accounting" ? "P1" :
+                  scopePaper === "Paper 2 – Business Laws" ? "P2" :
+                  scopePaper === "Paper 3 – Quantitative Aptitude" ? "P3" : "P4";
+      }
+
+      mockQuestionRows.push({
+        id: "q_row_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+        paperId: paperId,
+        chapterId: "",
+        result: "Correct"
+      });
+
+      renderMockQuestionRowsUI();
+      const container = document.getElementById("mock-questions-container");
+      if (container) container.scrollTop = container.scrollHeight;
+    }
+
+    function bulkAddMockQuestions(count) {
+      const scopePaper = document.getElementById("mock-input-paper").value;
+      let paperId = "P1";
+      if (scopePaper !== "Full Test") {
+        paperId = scopePaper === "Paper 1 – Accounting" ? "P1" :
+                  scopePaper === "Paper 2 – Business Laws" ? "P2" :
+                  scopePaper === "Paper 3 – Quantitative Aptitude" ? "P3" : "P4";
+      }
+
+      for (let i = 0; i < count; i++) {
+        mockQuestionRows.push({
+          id: "q_row_" + Date.now() + "_" + i + "_" + Math.random().toString(36).substr(2, 4),
+          paperId: paperId,
+          chapterId: "",
+          result: "Correct"
+        });
+      }
+      renderMockQuestionRowsUI();
+    }
+
+    function removeMockQuestionRow(rowId) {
+      mockQuestionRows = mockQuestionRows.filter(r => r.id !== rowId);
+      renderMockQuestionRowsUI();
+    }
+
+    function clearMockQuestions() {
+      mockQuestionRows = [];
+      renderMockQuestionRowsUI();
+    }
+
+    function renderMockQuestionRowsUI() {
+      const container = document.getElementById("mock-questions-container");
+      if (!container) return;
+
+      if (mockQuestionRows.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding: 1.5rem; font-size: 0.75rem; color:var(--text-muted);">No questions added. Click + Add Row or Bulk Add.</div>`;
+        return;
+      }
+
+      const scopePaper = document.getElementById("mock-input-paper").value;
+      const isFullTest = scopePaper === "Full Test";
+
+      let html = "";
+      mockQuestionRows.forEach((row, idx) => {
+        let paperSelectHtml = "";
+        if (isFullTest) {
+          paperSelectHtml = `
+            <select class="form-select" style="padding: 0.3rem 0.5rem; font-size: 0.75rem;" onchange="updateMockRowPaper('${row.id}', this.value)">
+              <option value="P1" ${row.paperId === "P1" ? "selected" : ""}>P1</option>
+              <option value="P2" ${row.paperId === "P2" ? "selected" : ""}>P2</option>
+              <option value="P3" ${row.paperId === "P3" ? "selected" : ""}>P3</option>
+              <option value="P4" ${row.paperId === "P4" ? "selected" : ""}>P4</option>
+            </select>
+          `;
+        } else {
+          paperSelectHtml = `<span style="font-size: 0.75rem; font-weight: 700; color: var(--accent-color); padding: 0 0.25rem;">${row.paperId}</span>`;
+        }
+
+        const paper = state.papers[row.paperId];
+        const activeChapters = paper ? paper.chapters.filter(c => c.visible !== false) : [];
+        let chapterOptionsHtml = `<option value="">-- Select Chapter --</option>`;
+        activeChapters.forEach(ch => {
+          chapterOptionsHtml += `<option value="${ch.id}" ${row.chapterId === ch.id ? "selected" : ""}>${ch.title}</option>`;
+        });
+
+        html += `
+          <div class="question-row">
+            <div class="question-row-left" style="display: flex; align-items: center; gap: 0.35rem;">
+              <span style="font-size: 0.8rem; font-weight: 600; width: 24px; text-align: center;">Q${idx + 1}</span>
+              ${paperSelectHtml}
+            </div>
+            
+            <select class="form-select" style="padding: 0.3rem 0.5rem; font-size: 0.75rem; min-width: 120px;" onchange="updateMockRowChapter('${row.id}', this.value)">
+              ${chapterOptionsHtml}
+            </select>
+
+            <div style="display: flex; align-items: center; gap: 0.35rem;">
+              <div class="pill-selector">
+                <button class="pill-btn ${row.result === 'Correct' ? 'selected-correct' : ''}" onclick="updateMockRowResult('${row.id}', 'Correct')">✔</button>
+                <button class="pill-btn ${row.result === 'Wrong' ? 'selected-wrong' : ''}" onclick="updateMockRowResult('${row.id}', 'Wrong')">✘</button>
+                <button class="pill-btn ${row.result === 'Skipped' ? 'selected-skipped' : ''}" onclick="updateMockRowResult('${row.id}', 'Skipped')">Skip</button>
+              </div>
+              <button class="btn btn-danger btn-icon" style="padding: 0.15rem; min-height: 1.75rem; min-width: 1.75rem; background-color: var(--red-bg); color: var(--red);" onclick="removeMockQuestionRow('${row.id}')">&times;</button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function updateMockRowPaper(rowId, paperVal) {
+      const row = mockQuestionRows.find(r => r.id === rowId);
+      if (row) {
+        row.paperId = paperVal;
+        row.chapterId = "";
+        renderMockQuestionRowsUI();
+      }
+    }
+
+    function updateMockRowChapter(rowId, chapterVal) {
+      const row = mockQuestionRows.find(r => r.id === rowId);
+      if (row) row.chapterId = chapterVal;
+    }
+
+    function updateMockRowResult(rowId, resultVal) {
+      const row = mockQuestionRows.find(r => r.id === rowId);
+      if (row) {
+        row.result = resultVal;
+        renderMockQuestionRowsUI();
+      }
+    }
+
+    function openLogMockModal() {
+      document.getElementById("mock-input-name").value = "";
+      document.getElementById("mock-input-paper").value = "Paper 1 – Accounting";
+      document.getElementById("mock-input-date").value = getLocalDateString();
+      clearMockQuestions();
+      addMockQuestionRow();
+      document.getElementById("modal-log-mock").style.display = "flex";
+    }
+
+    function closeLogMockModal() {
+      document.getElementById("modal-log-mock").style.display = "none";
+      clearMockQuestions();
+    }
+
+    function saveMockTestLog() {
+      const nameVal = document.getElementById("mock-input-name").value.trim();
+      const paperVal = document.getElementById("mock-input-paper").value;
+      const dateVal = document.getElementById("mock-input-date").value;
+
+      if (!nameVal) {
+        alert("Please enter Mock Test Name / Source.");
+        return;
+      }
+      if (!dateVal) {
+        alert("Please select a date.");
+        return;
+      }
+      if (dateVal > getLocalDateString()) {
+        alert("Mock test date cannot be in the future.");
+        return;
+      }
+      if (mockQuestionRows.length === 0) {
+        alert("Please log at least 1 question result.");
+        return;
+      }
+
+      const incompleteRowIdx = mockQuestionRows.findIndex(r => !r.chapterId);
+      if (incompleteRowIdx !== -1) {
+        alert(`Question Q${incompleteRowIdx + 1} does not have a chapter selected.`);
+        return;
+      }
+
+      const questionsArray = mockQuestionRows.map(row => {
+        const paper = state.papers[row.paperId];
+        const chapter = paper.chapters.find(c => c.id === row.chapterId);
+        return {
+          paperId: row.paperId,
+          chapterId: row.chapterId,
+          chapterTitle: chapter ? chapter.title : "",
+          result: row.result
+        };
+      });
+
+      const groupedByChapter = {};
+      questionsArray.forEach(q => {
+        if (!groupedByChapter[q.chapterId]) {
+          groupedByChapter[q.chapterId] = {
+            paperId: q.paperId,
+            correct: 0,
+            attempted: 0
+          };
+        }
+        if (q.result === "Correct") {
+          groupedByChapter[q.chapterId].correct++;
+          groupedByChapter[q.chapterId].attempted++;
+        } else if (q.result === "Wrong") {
+          groupedByChapter[q.chapterId].attempted++;
+        }
+      });
+
+      for (const chId in groupedByChapter) {
+        const group = groupedByChapter[chId];
+        if (group.attempted > 0) {
+          const paper = state.papers[group.paperId];
+          const chapter = paper.chapters.find(c => c.id === chId);
+          if (chapter) {
+            if (!chapter.tests) chapter.tests = [];
+            chapter.tests.push({
+              id: "t_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+              date: dateVal,
+              attempted: group.attempted,
+              correct: group.correct
+            });
+            chapter.lastStatusUpdateDate = new Date().toISOString();
+          }
+        }
+      }
+
+      const newMockLog = {
+        id: "mock_" + Date.now() + "_" + Math.random().toString(36).substr(2, 4),
+        name: nameVal,
+        paper: paperVal,
+        date: dateVal,
+        note: "",
+        questions: questionsArray.map(q => ({
+          paper: q.paperId,
+          chapter: q.chapterTitle,
+          result: q.result
+        }))
+      };
+
+      state.mocks.push(newMockLog);
+      saveState();
+      applyOverdueDecay();
+      renderMockTests();
+      renderDashboard();
+      renderTodayRevisions();
+      closeLogMockModal();
+    }
+
+    let currentMockDetailId = null;
+
+    function openMockDetailModal(mockId) {
+      currentMockDetailId = mockId;
+      const mock = state.mocks.find(m => m.id === mockId);
+      if (!mock) return;
+
+      document.getElementById("mock-detail-title").textContent = mock.name;
+      
+      const paperShortName = mock.paper === "Full Test" ? "Full Mock" : (mock.paper.split('–')[1] || mock.paper).trim();
+      document.getElementById("mock-detail-paper-name").textContent = paperShortName;
+      
+      const dateObj = parseLocalDate(mock.date);
+      const dateLabel = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+      document.getElementById("mock-detail-date-badge").textContent = `Date: ${dateLabel}`;
+
+      const total = mock.questions.length;
+      const correct = mock.questions.filter(q => q.result === "Correct").length;
+      const scorePct = total > 0 ? Math.round((correct / total) * 100) : 0;
+      document.getElementById("mock-detail-score-badge").textContent = `Score: ${correct}/${total} (${scorePct}%)`;
+
+      const breakdownList = document.getElementById("mock-detail-breakdown-list");
+      breakdownList.innerHTML = "";
+
+      const grouped = {};
+      mock.questions.forEach(q => {
+        const chName = q.chapter || "General";
+        if (!grouped[chName]) {
+          grouped[chName] = { correct: 0, total: 0 };
+        }
+        grouped[chName].total++;
+        if (q.result === "Correct") {
+          grouped[chName].correct++;
+        }
+      });
+
+      for (const chName in grouped) {
+        const item = grouped[chName];
+        const acc = Math.round((item.correct / item.total) * 100);
+        const row = document.createElement("div");
+        row.style.display = "flex";
+        row.style.justifyContent = "space-between";
+        row.style.fontSize = "0.8rem";
+        row.style.padding = "0.25rem 0";
+        row.style.borderBottom = "1px solid var(--border-color)";
+        
+        row.innerHTML = `
+          <span style="font-weight: 500; color: var(--text-color);">${chName}</span>
+          <span style="font-weight: 600; color: var(--accent-color);">${item.correct}/${item.total} (${acc}%)</span>
+        `;
+        breakdownList.appendChild(row);
+      }
+
+      if (breakdownList.children.length === 0) {
+        breakdownList.innerHTML = `<div style="text-anchor: middle; font-size:0.75rem; color:var(--text-muted);">No question details recorded.</div>`;
+      }
+
+      document.getElementById("mock-detail-note").value = mock.note || "";
+      document.getElementById("modal-mock-detail").style.display = "flex";
+    }
+
+    function closeMockDetailModal() {
+      document.getElementById("modal-mock-detail").style.display = "none";
+      currentMockDetailId = null;
+    }
+
+    function saveMockDetailNotes() {
+      if (currentMockDetailId) {
+        const mock = state.mocks.find(m => m.id === currentMockDetailId);
+        if (mock) {
+          mock.note = document.getElementById("mock-detail-note").value.trim();
+          saveState();
+          showToast("Review notes saved!");
+          renderMockHistoryList();
+        }
+      }
+      closeMockDetailModal();
+    }
+
     function confirmResetAllData() {
       const confirmInputVal = document.getElementById("reset-confirm-input").value.trim().toUpperCase();
       if (confirmInputVal === "RESET") {
-        // Purge
         if (isLocalStorageAvailable) {
           try {
             localStorage.removeItem(STORAGE_KEY);
@@ -2785,12 +3595,14 @@
           examDate: "2026-11-15",
           darkMode: true,
           papers: JSON.parse(JSON.stringify(defaultSyllabus)),
-          snapshots: []
+          snapshots: [],
+          mocks: []
         };
         saveStateSilently();
         setThemeMode(true);
         renderTodayRevisions();
         renderDashboard();
+        renderMockTests();
         closeResetModal2();
         showToast("System Reset Complete ✓");
       } else {
