@@ -1,63 +1,6 @@
 const assert = require('assert');
 
-// 1. Hardcoded Syllabus mapped in the application
-const SYLLABUS = {
-  "Paper 1 – Accounting": [
-    "Theoretical Framework",
-    "Accounting Process",
-    "Bank Reconciliation Statement",
-    "Inventories",
-    "Depreciation and Amortisation",
-    "Bills of Exchange and Promissory Notes",
-    "Final Accounts of Sole Proprietors",
-    "Financial Statements of Not-for-Profit Organisations",
-    "Accounts from Incomplete Records",
-    "Partnership and LLP Accounts",
-    "Company Accounts"
-  ],
-  "Paper 2 – Business Laws": [
-    "Indian Regulatory Framework",
-    "Indian Contract Act 1872",
-    "Sale of Goods Act 1930",
-    "Indian Partnership Act 1932",
-    "LLP Act 2008",
-    "Companies Act 2013",
-    "Negotiable Instruments Act 1881"
-  ],
-  "Paper 3 – Quantitative Aptitude": [
-    "Ratio, Proportion, Indices, Logarithms",
-    "Equations",
-    "Linear Inequalities",
-    "Mathematics of Finance",
-    "Permutations and Combinations",
-    "Sequence and Series",
-    "Sets, Relations and Functions",
-    "Basics of Calculus",
-    "Number Series, Coding-Decoding, Odd Man Out",
-    "Direction Tests",
-    "Seating Arrangements",
-    "Blood Relations",
-    "Statistical Representation of Data",
-    "Central Tendency and Dispersion",
-    "Probability",
-    "Theoretical Distributions",
-    "Correlation and Regression",
-    "Index Numbers"
-  ],
-  "Paper 4 – Business Economics": [
-    "Nature and Scope of Business Economics",
-    "Theory of Demand and Supply",
-    "Theory of Production and Cost",
-    "Price Determination in Different Markets",
-    "Determination of National Income",
-    "Business Cycles",
-    "Public Finance",
-    "Money Market",
-    "International Trade",
-    "Indian Economy"
-  ]
-};
-
+// 1. Re-simulate the merged data structure and logic
 const LEVEL_INTERVALS = {
   1: 1,
   2: 3,
@@ -108,172 +51,247 @@ function getDaysBetween(dateStr1, dateStr2) {
   return Math.round(diffTime / (1000 * 60 * 60 * 24));
 }
 
-// Normalized Paper Name Logic (as fallback)
-function normalizePaperName(title) {
-  if (!title) return 'Paper 1 – Accounting';
-  const upper = title.toUpperCase();
-  if (upper.includes('PAPER 1') || upper.includes('ACCOUNTING')) {
-    return 'Paper 1 – Accounting';
+// Recalculates first schedule after studying or modifying the study date picker
+function recalculateSyllabusSchedule(chapter) {
+  if (!chapter.lastStudiedDate || chapter.status === "Not Started") {
+    chapter.revisionStage = 0;
+    chapter.nextRevisionDueDate = null;
+    chapter.lastDifficultyRating = null;
+    chapter.consecutiveEasy = 0;
+    return;
   }
-  if (upper.includes('PAPER 2') || upper.includes('BUSINESS LAWS') || upper.includes('LAW')) {
-    return 'Paper 2 – Business Laws';
-  }
-  if (upper.includes('PAPER 3') || upper.includes('QUANTITATIVE') || upper.includes('APTITUDE')) {
-    return 'Paper 3 – Quantitative Aptitude';
-  }
-  if (upper.includes('PAPER 4') || upper.includes('ECONOMICS') || upper.includes('BUSINESS ECONOMICS')) {
-    return 'Paper 4 – Business Economics';
-  }
-  return title;
+  chapter.revisionStage = 1;
+  chapter.nextRevisionDueDate = addDays(chapter.lastStudiedDate, 1);
+  chapter.lastDifficultyRating = null;
+  chapter.consecutiveEasy = 0;
 }
 
-// Simulator for merge import logic matching rules
-function simulateProcessImport(json, trackedChapters) {
-  const allSyllabusChapters = new Set();
-  for (let paper in SYLLABUS) {
-    SYLLABUS[paper].forEach(chap => allSyllabusChapters.add(chap.trim()));
-  }
-
-  let importedChapters = [];
-  if (json.papers) {
-    for (let paperKey in json.papers) {
-      const paper = json.papers[paperKey];
-      const paperTitle = paper.title || paperKey;
-      if (paper.chapters && Array.isArray(paper.chapters)) {
-        paper.chapters.forEach(ch => {
-          importedChapters.push({
-            ...ch,
-            paperName: paperTitle
-          });
-        });
-      }
-    }
-  } else if (Array.isArray(json.chapters)) {
-    importedChapters = json.chapters;
-  }
-
-  const studiedChapters = importedChapters.filter(ch => {
-    const status = ch.status || '';
-    return status !== "Not Started" && status !== "";
-  });
-
-  const mergeQueue = [];
-  let newChaptersCount = 0;
-  let alreadyTrackedCount = 0;
-
-  studiedChapters.forEach(importedCh => {
-    const importedName = (importedCh.title || importedCh.name || '').trim();
-    if (!importedName) return;
-
-    // Skip if not in the official syllabus list
-    if (!allSyllabusChapters.has(importedName)) {
-      return;
-    }
-
-    const isTracked = trackedChapters.some(ourCh => ourCh.name.trim().toLowerCase() === importedName.toLowerCase());
-
-    if (isTracked) {
-      alreadyTrackedCount++;
-    } else {
-      newChaptersCount++;
-      let lastActivityDate = null;
-      if (importedCh.lastStatusUpdateDate) {
-        lastActivityDate = parseLocalDate(importedCh.lastStatusUpdateDate);
-      }
-      let studyDateStr = getLocalDateString();
-      if (lastActivityDate && !isNaN(lastActivityDate.getTime())) {
-        studyDateStr = getLocalDateString(lastActivityDate);
-      }
-      const dueDateStr = addDays(studyDateStr, 1);
-
-      let matchedPaper = null;
-      for (let paper in SYLLABUS) {
-        if (SYLLABUS[paper].includes(importedName)) {
-          matchedPaper = paper;
-          break;
+// Database schema upgrade migrations
+function migrateStateForScheduler(state) {
+  for (const pId in state.papers) {
+    state.papers[pId].chapters.forEach(ch => {
+      if (ch.lastStudiedDate === undefined) {
+        ch.lastStudiedDate = null;
+        ch.revisionStage = 0;
+        ch.nextRevisionDueDate = null;
+        ch.lastDifficultyRating = null;
+        ch.consecutiveEasy = 0;
+        
+        // Bootstrap schedule if already studied in Command Centre
+        if (ch.status && ch.status !== "Not Started") {
+          const activityDate = ch.lastStatusUpdateDate ? getLocalDateString(parseLocalDate(ch.lastStatusUpdateDate)) : getLocalDateString();
+          ch.lastStudiedDate = activityDate;
+          ch.revisionStage = 1;
+          ch.nextRevisionDueDate = addDays(activityDate, 1);
         }
       }
+    });
+  }
+}
 
-      mergeQueue.push({
-        id: 'chap_' + Date.now(),
-        name: importedName,
-        paper: matchedPaper || 'Paper 1 – Accounting',
-        studyDate: studyDateStr,
-        level: 1,
-        dueDate: dueDateStr
-      });
+// Check overdue revisions beyond 7 days and degrade stage level
+function applyOverdueDecay(state, todayStr) {
+  let decayedCount = 0;
+  for (const pId in state.papers) {
+    state.papers[pId].chapters.forEach(ch => {
+      if (ch.nextRevisionDueDate && ch.status !== "Not Started" && ch.visible !== false) {
+        const daysOverdue = getDaysBetween(ch.nextRevisionDueDate, todayStr);
+        if (daysOverdue > 7) {
+          const oldStage = ch.revisionStage || 1;
+          ch.revisionStage = Math.max(1, oldStage - 1);
+          ch.nextRevisionDueDate = todayStr; // reset due date to today
+          ch.consecutiveEasy = 0;
+          ch.lastDifficultyRating = "Decayed";
+          ch.lastStatusUpdateDate = new Date().toISOString(); // resets score decay countdown
+          decayedCount++;
+        }
+      }
+    });
+  }
+  return decayedCount;
+}
+
+// Rate difficulty and schedule next interval
+function rateRevision(chapter, rating, todayStr) {
+  const currentStage = chapter.revisionStage || 1;
+  let newStage = currentStage;
+  let newConsecutiveEasy = chapter.consecutiveEasy || 0;
+  
+  if (rating === 'Hard') {
+    newConsecutiveEasy = 0;
+  } else if (rating === 'OK') {
+    newStage = Math.min(5, currentStage + 1);
+    newConsecutiveEasy = 0;
+  } else if (rating === 'Easy') {
+    newConsecutiveEasy += 1;
+    if (newConsecutiveEasy === 2) {
+      newStage = Math.min(5, currentStage + 2);
+      newConsecutiveEasy = 0;
+    } else {
+      newStage = Math.min(5, currentStage + 1);
     }
-  });
-
-  return { mergeQueue, newChaptersCount, alreadyTrackedCount };
+  }
+  
+  const interval = LEVEL_INTERVALS[newStage];
+  const newDueDate = addDays(todayStr, interval);
+  
+  chapter.revisionStage = newStage;
+  chapter.nextRevisionDueDate = newDueDate;
+  chapter.consecutiveEasy = newConsecutiveEasy;
+  chapter.lastDifficultyRating = rating;
+  
+  // Update study status logic
+  if (chapter.status === "Studied Once") {
+    chapter.status = "Revised 1x";
+  } else if (chapter.status === "Revised 1x") {
+    chapter.status = "Revised 2x+";
+  }
+  
+  // Reset decay countdown by updating activity date
+  chapter.lastStatusUpdateDate = new Date().toISOString();
 }
 
 // Run Tests
-console.log("Starting verification tests...");
+console.log("Starting verification of merged app logic...");
 
-// Test 1: Syllabus integrity
+// Test 1: Data Migration Bootstrapping
 try {
-  assert.strictEqual(Object.keys(SYLLABUS).length, 4);
-  assert.strictEqual(SYLLABUS["Paper 1 – Accounting"].length, 11);
-  assert.strictEqual(SYLLABUS["Paper 2 – Business Laws"].length, 7);
-  assert.strictEqual(SYLLABUS["Paper 3 – Quantitative Aptitude"].length, 18);
-  assert.strictEqual(SYLLABUS["Paper 4 – Business Economics"].length, 10);
-  console.log("✓ Test 1: Syllabus structural integrity verified successfully.");
-} catch (e) {
-  console.error("✗ Test 1 failed:", e.message);
-  process.exit(1);
-}
-
-// Test 2: Simplified exact-match JSON import logic
-try {
-  const mockCommandCentreData = {
+  const mockState = {
     papers: {
-      "P1": {
-        title: "Paper 1 – Accounting",
+      P1: {
         chapters: [
-          // Valid chapter, studied
-          { title: "Bank Reconciliation Statement", status: "Revised 1x", lastStatusUpdateDate: "2026-07-20T00:00:00.000Z" },
-          // Valid chapter, NOT studied -> should be ignored
-          { title: "Inventories", status: "Not Started" },
-          // Invalid chapter name (not in official syllabus) -> should be ignored
-          { title: "Custom Chapter Name", status: "Revised 1x" }
-        ]
-      },
-      "P2": {
-        title: "Paper 2 – Business Laws",
-        chapters: [
-          // Valid chapter, studied
-          { title: "Indian Contract Act 1872", status: "Studied Once", lastStatusUpdateDate: "2026-07-15T00:00:00.000Z" }
+          { id: "c1", title: "Theoretical Framework", status: "Not Started" },
+          { id: "c2", title: "Inventories", status: "Studied Once", lastStatusUpdateDate: "2026-07-10T12:00:00.000Z" }
         ]
       }
     }
   };
 
-  // Case A: No chapters are currently tracked in our app
-  const resultA = simulateProcessImport(mockCommandCentreData, []);
-  assert.strictEqual(resultA.newChaptersCount, 2);
-  assert.strictEqual(resultA.alreadyTrackedCount, 0);
-  assert.strictEqual(resultA.mergeQueue.length, 2);
+  migrateStateForScheduler(mockState);
+
+  const c1 = mockState.papers.P1.chapters[0];
+  assert.strictEqual(c1.lastStudiedDate, null);
+  assert.strictEqual(c1.revisionStage, 0);
+
+  const c2 = mockState.papers.P1.chapters[1];
+  assert.strictEqual(c2.lastStudiedDate, "2026-07-10");
+  assert.strictEqual(c2.revisionStage, 1);
+  assert.strictEqual(c2.nextRevisionDueDate, "2026-07-11"); // lastStudiedDate + 1 day
   
-  // Verify details of imported chapters
-  const bres = resultA.mergeQueue.find(c => c.name === "Bank Reconciliation Statement");
-  assert.ok(bres);
-  assert.strictEqual(bres.paper, "Paper 1 – Accounting");
-  assert.strictEqual(bres.studyDate, "2026-07-20");
-  assert.strictEqual(bres.dueDate, "2026-07-21"); // studyDate + 1 day
+  console.log("✓ Test 1: Merged database migration and bootstrapping verified.");
+} catch (e) {
+  console.error("✗ Test 1 failed:", e.message);
+  process.exit(1);
+}
 
-  // Case B: One of the valid chapters is already tracked in our app
-  const alreadyTrackedList = [{ name: "Indian Contract Act 1872" }];
-  const resultB = simulateProcessImport(mockCommandCentreData, alreadyTrackedList);
-  assert.strictEqual(resultB.newChaptersCount, 1);
-  assert.strictEqual(resultB.alreadyTrackedCount, 1); // "Indian Contract Act 1872" skipped
-  assert.strictEqual(resultB.mergeQueue.length, 1); // only Bank Reconciliation imported
-  assert.strictEqual(resultB.mergeQueue[0].name, "Bank Reconciliation Statement");
+// Test 2: Recalculate schedule on study date change
+try {
+  const chapter = {
+    title: "Accounting Process",
+    status: "Studied Once",
+    lastStudiedDate: "2026-07-21",
+    revisionStage: 3,
+    consecutiveEasy: 1,
+    lastDifficultyRating: "Easy"
+  };
 
-  console.log("✓ Test 2: Simplified exact-match JSON import logic verified successfully.");
+  // Change study date to 2026-07-19 (past date)
+  chapter.lastStudiedDate = "2026-07-19";
+  recalculateSyllabusSchedule(chapter);
+
+  assert.strictEqual(chapter.revisionStage, 1); // resets back to stage 1
+  assert.strictEqual(chapter.nextRevisionDueDate, "2026-07-20"); // 19 + 1 = 20
+  assert.strictEqual(chapter.consecutiveEasy, 0); // discards stale difficulty stats
+  assert.strictEqual(chapter.lastDifficultyRating, null);
+
+  console.log("✓ Test 2: Study date edit and schedule recalculation verified.");
 } catch (e) {
   console.error("✗ Test 2 failed:", e.message);
   process.exit(1);
 }
 
-console.log("All syllabus-specific verification tests passed successfully!");
+// Test 3: Scheduling Math (Hard, OK, Easy-skips) and Status changes
+try {
+  const todayStr = "2026-07-21";
+  const chapter = {
+    title: "Inventories",
+    status: "Studied Once",
+    lastStudiedDate: todayStr,
+    revisionStage: 1,
+    nextRevisionDueDate: "2026-07-22",
+    consecutiveEasy: 0
+  };
+
+  // Revision 1: Rate Hard
+  rateRevision(chapter, "Hard", todayStr);
+  assert.strictEqual(chapter.revisionStage, 1); // Stage repeats
+  assert.strictEqual(chapter.nextRevisionDueDate, "2026-07-22"); // today (21) + 1 = 22
+  assert.strictEqual(chapter.status, "Revised 1x");
+  assert.strictEqual(chapter.consecutiveEasy, 0);
+
+  // Revision 2: Rate OK
+  rateRevision(chapter, "OK", todayStr);
+  assert.strictEqual(chapter.revisionStage, 2); // Stage advances by 1 (1 -> 2)
+  assert.strictEqual(chapter.nextRevisionDueDate, "2026-07-24"); // today (21) + 3 = 24
+  assert.strictEqual(chapter.status, "Revised 2x+");
+  assert.strictEqual(chapter.consecutiveEasy, 0);
+
+  // Reset to Stage 1 to test Easy twice
+  chapter.revisionStage = 1;
+  chapter.consecutiveEasy = 0;
+  
+  // Revision 3: Rate Easy (first time)
+  rateRevision(chapter, "Easy", todayStr);
+  assert.strictEqual(chapter.revisionStage, 2); // Stage advances by 1 (1 -> 2)
+  assert.strictEqual(chapter.nextRevisionDueDate, "2026-07-24"); // today (21) + 3 = 24
+  assert.strictEqual(chapter.consecutiveEasy, 1);
+
+  // Revision 4: Rate Easy (second time consecutive)
+  rateRevision(chapter, "Easy", todayStr);
+  assert.strictEqual(chapter.revisionStage, 4); // Skips one stage ahead (2 -> 4)
+  assert.strictEqual(chapter.nextRevisionDueDate, "2026-08-11"); // today (21) + 21 = 11th Aug (July has 31 days)
+  assert.strictEqual(chapter.consecutiveEasy, 0); // resets count
+
+  console.log("✓ Test 3: OK, Hard, and double-Easy skip intervals scheduling math verified.");
+} catch (e) {
+  console.error("✗ Test 3 failed:", e.message);
+  process.exit(1);
+}
+
+// Test 4: Overdue Memory Decay Stage Degradation (> 7 days overdue)
+try {
+  const todayStr = "2026-07-30";
+  const mockState = {
+    papers: {
+      P1: {
+        chapters: [
+          // Due 2026-07-21. Today is 30. Diff is 9 days (> 7 days overdue). Stage should drop 3 -> 2.
+          { id: "c1", status: "Studied Once", revisionStage: 3, nextRevisionDueDate: "2026-07-21", consecutiveEasy: 1, visible: true },
+          // Due 2026-07-27. Today is 30. Diff is 3 days. Should NOT decay.
+          { id: "c2", status: "Studied Once", revisionStage: 3, nextRevisionDueDate: "2026-07-27", consecutiveEasy: 1, visible: true }
+        ]
+      }
+    }
+  };
+
+  const decayedCount = applyOverdueDecay(mockState, todayStr);
+  assert.strictEqual(decayedCount, 1);
+
+  const c1 = mockState.papers.P1.chapters[0];
+  assert.strictEqual(c1.revisionStage, 2); // dropped by 1 stage level
+  assert.strictEqual(c1.nextRevisionDueDate, todayStr); // due date pinned to today
+  assert.strictEqual(c1.consecutiveEasy, 0); // easy stats cleared
+  assert.strictEqual(c1.lastDifficultyRating, "Decayed");
+
+  const c2 = mockState.papers.P1.chapters[1];
+  assert.strictEqual(c2.revisionStage, 3); // unchanged
+  assert.strictEqual(c2.nextRevisionDueDate, "2026-07-27"); // unchanged
+  assert.strictEqual(c2.consecutiveEasy, 1);
+
+  console.log("✓ Test 4: Overdue decay drop-back level logic verified.");
+} catch (e) {
+  console.error("✗ Test 4 failed:", e.message);
+  process.exit(1);
+}
+
+console.log("All merged verification tests passed successfully!");

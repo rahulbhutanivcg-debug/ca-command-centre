@@ -1,1233 +1,1271 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="description" content="CA Revision Scheduler - Mobile-first offline-ready spaced repetition app.">
-  <title>CA Revision Scheduler</title>
-
+  <meta name="description" content="CA Foundation study tracking command centre dashboard, offline and mobile-friendly.">
+  <title>CA Foundation Command Centre</title>
+  
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
+  
   <style>
-    /* DESIGN SYSTEM & THEMES */
+    /* DESIGN SYSTEM & GLOBAL VARIABLES */
     :root {
-      --bg-color: #090d16;
-      --bg-card: rgba(22, 28, 45, 0.6);
-      --bg-input: #151c2e;
-      --border-color: rgba(255, 255, 255, 0.08);
+      --bg-color: #080c14;
+      --bg-card: #0f172a;
+      --bg-input: #1e293b;
+      --bg-hover: #1e293b;
+      --border-color: #334155;
       --text-color: #f8fafc;
       --text-muted: #94a3b8;
       
       --primary-color: #6366f1;
       --primary-hover: #4f46e5;
+      --accent-color: #f59e0b;
       
       --red: #ef4444;
       --yellow: #f59e0b;
       --green: #10b981;
-      --blue: #3b82f6;
-      --indigo: #6366f1;
-      --purple: #a855f7;
-      --pink: #ec4899;
+      --grey: #64748b;
       
-      --red-bg: rgba(239, 68, 68, 0.15);
-      --yellow-bg: rgba(245, 158, 11, 0.15);
-      --green-bg: rgba(16, 185, 129, 0.15);
-      --blue-bg: rgba(59, 130, 246, 0.15);
-      --purple-bg: rgba(168, 85, 247, 0.15);
+      --red-bg: rgba(239, 68, 68, 0.12);
+      --yellow-bg: rgba(245, 158, 11, 0.12);
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --grey-bg: rgba(100, 116, 139, 0.12);
       
-      --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-      --border-radius: 16px;
-      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+      --shadow-sm: 0 2px 8px -1px rgba(0, 0, 0, 0.2);
     }
 
     [data-theme="light"] {
       --bg-color: #f1f5f9;
-      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-card: #ffffff;
       --bg-input: #f8fafc;
-      --border-color: rgba(0, 0, 0, 0.08);
+      --bg-hover: #f1f5f9;
+      --border-color: #cbd5e1;
       --text-color: #0f172a;
       --text-muted: #64748b;
       
       --primary-color: #4f46e5;
       --primary-hover: #3730a3;
+      --accent-color: #d97706;
       
       --red: #dc2626;
-      --yellow: #d97706;
+      --yellow: #b45309;
       --green: #16a34a;
-      --blue: #2563eb;
-      --indigo: #4f46e5;
-      --purple: #9333ea;
-      --pink: #db2777;
+      --grey: #64748b;
       
       --red-bg: rgba(220, 38, 38, 0.08);
-      --yellow-bg: rgba(217, 119, 6, 0.08);
+      --yellow-bg: rgba(180, 83, 9, 0.08);
       --green-bg: rgba(22, 163, 74, 0.08);
-      --blue-bg: rgba(37, 99, 235, 0.08);
-      --purple-bg: rgba(147, 51, 234, 0.08);
+      --grey-bg: rgba(100, 116, 139, 0.08);
       
-      --shadow: 0 8px 24px rgba(149, 157, 165, 0.15);
+      --shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.08);
+      --shadow-sm: 0 2px 8px -1px rgba(0, 0, 0, 0.04);
     }
 
-    /* GLOBAL RESET */
+    /* GLOBAL STYLES */
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-color) transparent;
     }
-
+    
     body {
+      font-family: 'Outfit', sans-serif;
       background-color: var(--bg-color);
       color: var(--text-color);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding-bottom: 84px; /* Space for bottom tab bar */
-      overflow-x: hidden;
-      transition: background-color 0.3s var(--transition);
+      margin: 0;
+      padding: 0;
+      padding-bottom: 7.5rem; /* Large spacing to clear bottom floating tab bar */
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.3s, color 0.3s;
     }
 
-    /* CONTAINER */
+    /* TYPOGRAPHY & BUTTONS */
+    h1, h2, h3, h4, h5, h6 {
+      margin: 0;
+      font-weight: 600;
+    }
+
+    a {
+      color: var(--primary-color);
+      text-decoration: none;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    /* UTILITY CONTAINER */
     .app-container {
-      width: 100%;
-      max-width: 600px;
+      max-width: 540px;
       margin: 0 auto;
-      padding: 16px;
-      flex: 1;
+      padding: 0 1rem;
+    }
+
+    /* CARD SYSTEM */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 1.25rem;
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    /* GLOBAL HEADER & COUNTDOWN */
+    .header-panel {
+      text-align: center;
+      margin-top: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .countdown-container {
       display: flex;
       flex-direction: column;
-    }
-
-    /* TOP BAR / HEADER */
-    header {
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 20px;
-      padding: 8px 0;
+      padding: 1rem 0.5rem;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand svg {
-      width: 28px;
-      height: 28px;
-      fill: var(--primary-color);
-    }
-
-    .brand h1 {
-      font-size: 20px;
+    .countdown-days {
+      font-size: 2.25rem;
       font-weight: 700;
-      letter-spacing: -0.5px;
-      background: linear-gradient(135deg, var(--primary-color), var(--pink));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      line-height: 1;
+      color: var(--accent-color);
+      letter-spacing: -0.05em;
     }
 
-    .theme-toggle-btn {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
+    .countdown-sub {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .app-title {
+      font-size: 1.1rem;
+      font-weight: 700;
       color: var(--text-color);
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
+      margin-top: 0.25rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* TOAST SYSTEM */
+    #toast-container {
+      position: fixed;
+      top: 1.5rem;
+      left: 50%;
+      transform: translateX(-50%);
       display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 9999;
+      pointer-events: none;
+      width: calc(100% - 2rem);
+      max-width: 320px;
+    }
+
+    .toast {
+      background: var(--green);
+      color: white;
+      padding: 0.75rem 1rem;
+      border-radius: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3);
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* BUTTON STYLING */
+    .btn {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      padding: 0.75rem 1.25rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      border: none;
       cursor: pointer;
-      box-shadow: var(--shadow);
-      transition: var(--transition);
+      transition: all 0.2s;
+      min-height: 2.75rem; /* Touch targets */
+      font-size: 0.9rem;
     }
 
-    .theme-toggle-btn:hover {
-      transform: scale(1.05);
-      border-color: var(--primary-color);
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: white;
+    }
+    .btn-primary:active {
+      background-color: var(--primary-hover);
+      transform: scale(0.98);
     }
 
-    /* TAB SCREENS */
-    .tab-content {
-      display: none;
-      animation: fadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-      flex: 1;
+    .btn-secondary {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+    }
+    .btn-secondary:active {
+      background-color: var(--bg-hover);
+      transform: scale(0.98);
     }
 
-    .tab-content.active {
+    .btn-danger {
+      background-color: var(--red);
+      color: white;
+    }
+    .btn-danger:active {
+      opacity: 0.9;
+      transform: scale(0.98);
+    }
+
+    .btn-icon {
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      min-height: 2.25rem;
+      min-width: 2.25rem;
+    }
+
+    /* FORM STYLINGS */
+    .form-group {
       display: flex;
       flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 1rem;
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* TODAY SCREEN */
-    .screen-title-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-
-    .screen-title {
-      font-size: 24px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-    }
-
-    .task-badge {
-      font-size: 13px;
-      font-weight: 600;
-      padding: 4px 10px;
-      border-radius: 20px;
-      background: var(--primary-color);
-      color: #fff;
-    }
-
-    /* CARD STYLINGS */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: var(--border-radius);
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      transition: var(--transition);
-    }
-
-    .card.overdue {
-      border-color: var(--red);
-      background: linear-gradient(135deg, var(--bg-card), rgba(239, 68, 68, 0.03));
-      position: relative;
-      box-shadow: 0 4px 20px rgba(239, 68, 68, 0.08);
-    }
-
-    .card-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 8px;
-    }
-
-    .paper-name {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 500;
       color: var(--text-muted);
     }
 
-    .chapter-name {
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text-color);
-      margin-bottom: 4px;
-      line-height: 1.4;
-    }
-
-    .meta-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-
-    .level-tag {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-
-    .level-1 { background: var(--blue-bg); color: var(--blue); }
-    .level-2 { background: var(--indigo-bg); color: var(--primary-color); }
-    .level-3 { background: var(--purple-bg); color: var(--purple); }
-    .level-4 { background: rgba(236, 72, 153, 0.12); color: var(--pink); }
-    .level-5 { background: var(--green-bg); color: var(--green); }
-
-    .status-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .status-badge.overdue {
-      background: var(--red-bg);
-      color: var(--red);
-    }
-
-    .status-badge.due {
-      background: var(--green-bg);
-      color: var(--green);
-    }
-
-    /* ACTION BUTTONS GROUP */
-    .action-group {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-    }
-
-    .action-btn {
+    .form-input, .form-select, .form-textarea {
+      background-color: var(--bg-input);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 10px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+      outline: none;
+      transition: border-color 0.2s;
+      font-size: 0.95rem;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--primary-color);
+    }
+
+    .form-textarea {
+      resize: none;
+      height: 70px;
+    }
+
+    /* BOTTOM NAV BAR */
+    .nav-bar {
+      position: fixed;
+      bottom: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 1.5rem);
+      max-width: 480px;
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 2rem;
+      display: flex;
+      justify-content: space-around;
+      padding: 0.5rem;
+      box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+    }
+
+    [data-theme="light"] .nav-bar {
+      background: rgba(255, 255, 255, 0.8);
+      box-shadow: 0 12px 30px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-item {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      background: var(--bg-input);
-      color: var(--text-color);
-      transition: var(--transition);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 0.5rem 0;
+      flex: 1;
+      border-radius: 1.25rem;
+      transition: all 0.2s;
+      gap: 0.2rem;
     }
 
-    .action-btn span.label {
-      font-size: 13px;
+    .nav-item.active {
+      color: var(--primary-color);
+      background-color: rgba(99, 102, 241, 0.1);
+    }
+    
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 2.25;
     }
 
-    .action-btn span.subtext {
-      font-size: 9px;
+    .nav-item span {
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    /* SCREEN MANAGEMENT */
+    .app-screen {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .app-screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* DASHBOARD CARD LISTS */
+    .paper-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 390px) {
+      .paper-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .paper-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.95rem;
+      margin-bottom: 0;
+      cursor: pointer;
+    }
+
+    .paper-card:active {
+      transform: scale(0.97);
+    }
+
+    .paper-details {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding-right: 0.5rem;
+    }
+
+    .paper-code-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent-color);
+      text-transform: uppercase;
+    }
+
+    .paper-card-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.25;
+      margin: 0.15rem 0;
+    }
+
+    .paper-card-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
       font-weight: 500;
-      opacity: 0.7;
     }
 
-    .action-btn.btn-easy:hover {
-      background: var(--green-bg);
+    /* CIRCLE PROGRESS */
+    .progress-ring-box {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      flex-shrink: 0;
+    }
+
+    .progress-ring {
+      transform: rotate(-90deg);
+    }
+
+    .progress-ring-bg {
+      stroke: var(--border-color);
+    }
+
+    .progress-ring-fg {
+      transition: stroke-dashoffset 0.35s;
+      stroke-linecap: round;
+    }
+
+    .progress-ring-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* FOCUS NOW RECOMMENDATIONS */
+    .focus-panel-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.5rem;
+    }
+
+    .focus-panel-header h3 {
+      font-size: 1rem;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .focus-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.75rem;
+      background-color: var(--bg-input);
+      border-radius: 0.75rem;
+      margin-bottom: 0.5rem;
+      border-left: 4px solid var(--primary-color);
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .focus-item:active {
+      transform: scale(0.98);
+    }
+
+    .focus-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .focus-left {
+      flex: 1;
+      padding-right: 0.5rem;
+    }
+
+    .focus-chapter-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .focus-action-line {
+      font-size: 0.75rem;
+      color: var(--accent-color);
+      font-weight: 500;
+      margin-top: 0.1rem;
+    }
+
+    .focus-score {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.5rem;
+      text-align: center;
+      min-width: 50px;
+    }
+
+    /* HEATMAP STYLING */
+    .heatmap-header {
+      font-size: 0.95rem;
+      margin: 1.25rem 0 0.5rem 0;
+      color: var(--text-color);
+      font-weight: 600;
+      border-left: 3px solid var(--primary-color);
+      padding-left: 0.5rem;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .heatmap-tile {
+      aspect-ratio: 1;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .heatmap-tile:active {
+      transform: scale(0.9);
+    }
+
+    /* HEATMAP ZONE COLOURS */
+    .zone-grey {
+      background-color: var(--grey-bg);
+      color: var(--text-muted);
+      border-color: var(--border-color);
+    }
+
+    .zone-red {
+      background-color: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    .zone-yellow {
+      background-color: var(--yellow-bg);
+      color: var(--yellow);
+      border-color: var(--yellow);
+    }
+
+    .zone-green {
+      background-color: var(--green-bg);
       color: var(--green);
       border-color: var(--green);
     }
 
-    .action-btn.btn-ok:hover {
-      background: var(--blue-bg);
-      color: var(--blue);
-      border-color: var(--blue);
+    .tile-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: var(--text-muted);
     }
 
-    .action-btn.btn-hard:hover {
-      background: var(--red-bg);
-      color: var(--red);
-      border-color: var(--red);
-    }
-
-    /* EMPTY STATE */
-    .empty-state {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 60px 20px;
-      text-align: center;
-    }
-
-    .empty-state svg {
-      width: 100px;
-      height: 100px;
-      stroke: var(--text-muted);
-      opacity: 0.3;
-      margin-bottom: 20px;
-    }
-
-    .empty-state h3 {
-      font-size: 18px;
-      font-weight: 600;
-      margin-bottom: 8px;
-      color: var(--text-color);
-    }
-
-    .empty-state p {
-      font-size: 14px;
-      color: var(--text-muted);
-      max-width: 250px;
-      line-height: 1.5;
-    }
-
-    /* DATABASE / ALL CHAPTERS SCREEN */
-    .search-filter-bar {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .input-field {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 12px 16px;
-      color: var(--text-color);
-      font-size: 14px;
-      outline: none;
-      transition: var(--transition);
-    }
-
-    .input-field:focus {
-      border-color: var(--primary-color);
-      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
-    }
-
-    .select-field {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 12px 16px;
-      color: var(--text-color);
-      font-size: 14px;
-      outline: none;
-      cursor: pointer;
-      appearance: none;
-      -webkit-appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 16px center;
-      background-size: 16px;
-      transition: var(--transition);
-    }
-
-    .select-field:focus {
-      border-color: var(--primary-color);
-    }
-
-    .db-chapters-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .db-chapter-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      box-shadow: var(--shadow);
-    }
-
-    .db-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .db-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-color);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      margin-bottom: 2px;
-    }
-
-    .db-sub {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .db-paper {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .db-due-desc {
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    .db-due-desc.overdue { color: var(--red); }
-    .db-due-desc.due { color: var(--green); }
-    .db-due-desc.scheduled { color: var(--text-muted); }
-
-    .db-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .delete-btn {
-      background: rgba(239, 68, 68, 0.1);
-      border: 1px solid rgba(239, 68, 68, 0.2);
-      color: var(--red);
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-
-    .delete-btn:hover {
-      background: var(--red);
-      color: #fff;
-    }
-
-    /* ADD MANUAL MODAL SHEET / COLLAPSIBLE */
-    .add-manual-trigger {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      background: var(--bg-card);
-      border: 1px dashed var(--border-color);
-      border-radius: 12px;
-      padding: 14px;
-      font-weight: 600;
-      font-size: 14px;
-      cursor: pointer;
-      color: var(--primary-color);
-      margin-bottom: 14px;
-      transition: var(--transition);
-    }
-
-    .add-manual-trigger:hover {
-      border-color: var(--primary-color);
-      background: rgba(99, 102, 241, 0.03);
-    }
-
-    .manual-add-form {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 16px;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      padding: 16px;
-      border-radius: 12px;
-      animation: slideDown 0.25s ease-out;
-    }
-
-    @keyframes slideDown {
-      from { opacity: 0; transform: translateY(-10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-group label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .submit-btn {
-      background: var(--primary-color);
-      border: none;
-      color: #fff;
-      padding: 12px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: var(--transition);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .submit-btn:hover {
-      background: var(--primary-hover);
-    }
-
-    /* STATS GRID */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-
-    .stat-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 12px 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .stat-value {
-      font-size: 22px;
-      font-weight: 700;
-      color: var(--text-color);
-      margin-bottom: 2px;
-    }
-
-    .stat-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .settings-group-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      margin: 16px 0 10px 0;
-    }
-
-    .settings-button-row {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .settings-btn {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-color);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: var(--shadow);
-      transition: var(--transition);
-    }
-
-    .settings-btn:hover {
-      border-color: var(--primary-color);
-    }
-
-    .settings-btn.danger {
-      border-color: rgba(239, 68, 68, 0.2);
-    }
-
-    .settings-btn.danger:hover {
-      border-color: var(--red);
-      background: var(--red-bg);
-      color: var(--red);
-    }
-
-    .btn-desc-group {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-align: left;
-    }
-
-    .btn-desc-group svg {
-      width: 20px;
-      height: 20px;
-      flex-shrink: 0;
-    }
-
-    .btn-meta {
-      display: flex;
-      flex-direction: column;
-    }
-
-    .btn-meta span.title {
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    .btn-meta span.desc {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-weight: 400;
-      margin-top: 1px;
-    }
-
-    /* BOTTOM FLOATING TAB BAR */
-    .tab-bar {
-      position: fixed;
-      bottom: 16px;
-      left: 16px;
-      right: 16px;
-      height: 60px;
-      background: rgba(22, 28, 45, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 20px;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
-      z-index: 100;
-      max-width: 568px; /* 600px body width minus padding */
-      margin: 0 auto;
-      overflow: hidden;
-    }
-
-    .tab-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: var(--transition);
-      font-weight: 600;
-      font-size: 11px;
-      height: 100%;
-    }
-
-    .tab-item svg {
-      width: 20px;
-      height: 20px;
-      fill: none;
-      stroke: var(--text-muted);
-      stroke-width: 2;
-      transition: var(--transition);
-    }
-
-    .tab-item.active {
-      color: var(--primary-color);
-    }
-
-    .tab-item.active svg {
-      stroke: var(--primary-color);
-      transform: translateY(-2px);
-    }
-
-    /* DECAY ALARM BANNER */
-    .decay-banner {
-      display: none;
-      background: var(--red-bg);
-      border: 1px solid var(--red);
-      color: var(--text-color);
-      border-radius: var(--border-radius);
-      padding: 14px;
-      margin-bottom: 16px;
-      align-items: flex-start;
-      gap: 12px;
-      animation: slideDown 0.3s ease-out;
-    }
-
-    .decay-banner svg {
-      width: 22px;
-      height: 22px;
-      stroke: var(--red);
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-
-    .decay-banner-body {
-      flex: 1;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .decay-banner-body strong {
-      display: block;
-      margin-bottom: 2px;
-      color: var(--red);
-    }
-
-    .decay-close {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 16px;
-      padding: 0 4px;
-    }
-
-    /* TOAST SYSTEM */
-    .toast-container {
-      position: fixed;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-100px);
-      z-index: 1000;
-      pointer-events: none;
-      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    .toast-container.active {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .toast {
-      background: #10b981;
-      color: #ffffff;
-      padding: 10px 20px;
-      border-radius: 30px;
-      font-weight: 600;
-      font-size: 13px;
-      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* IMPORT PREVIEW MODAL & DOUBLE CONFIRMATION MODALS */
+    /* MODAL OVERLAY STYLES */
     .modal-overlay {
       position: fixed;
       top: 0;
       left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(9, 13, 22, 0.8);
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
+      z-index: 10000;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s var(--transition);
-      z-index: 1000;
+      padding: 1rem;
+      animation: modalFadeIn 0.2s ease-out;
     }
 
-    .modal-overlay.active {
-      opacity: 1;
-      pointer-events: auto;
+    @keyframes modalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
-    .modal-box {
-      width: 100%;
-      max-width: 400px;
-      background: var(--bg-card);
+    .modal-card {
+      background-color: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      transform: scale(0.95);
-      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-
-    .modal-overlay.active .modal-box {
-      transform: scale(1);
+      border-radius: 1.5rem;
+      width: 100%;
+      max-width: 420px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 1.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      position: relative;
     }
 
     .modal-header {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text-color);
-      letter-spacing: -0.3px;
-    }
-
-    .modal-body {
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-
-    .modal-body strong {
-      color: var(--text-color);
-    }
-
-    .modal-footer {
       display: flex;
-      justify-content: flex-end;
-      gap: 10px;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.25rem;
     }
 
-    .modal-btn {
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
+    .modal-header h2 {
+      font-size: 1.2rem;
+      line-height: 1.3;
+    }
+
+    .modal-header-sub {
+      font-size: 0.75rem;
+      color: var(--accent-color);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .modal-close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.5rem;
+      padding: 0.2rem;
+      line-height: 1;
+    }
+
+    /* BADGE STYLING */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.5rem;
+      border-radius: 0.5rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-untested {
+      background-color: var(--grey-bg);
+      color: var(--text-muted);
+      border: 1px dashed var(--grey);
+    }
+    
+    .badge-decay {
+      background-color: var(--red-bg);
+      color: var(--red);
+      margin-left: 0.25rem;
+    }
+
+    /* SEGMENTED CONTROL FOR STATUS */
+    .status-picker {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .status-btn {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      padding: 0.6rem;
+      border-radius: 0.75rem;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .status-btn.selected {
+      background-color: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+    }
+
+    /* STAR RATINGS */
+    .stars-picker {
+      display: flex;
+      gap: 0.4rem;
+      font-size: 1.75rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .star {
+      cursor: pointer;
+      transition: transform 0.15s, color 0.15s;
+    }
+
+    .star.filled {
+      color: var(--accent-color);
+    }
+
+    .star:active {
+      transform: scale(1.2);
+    }
+
+    /* HISTORY LIST IN MODAL */
+    .test-history-box {
       border: 1px solid var(--border-color);
-      background: var(--bg-input);
+      border-radius: 0.75rem;
+      background-color: var(--bg-input);
+      max-height: 120px;
+      overflow-y: auto;
+      padding: 0.5rem;
+    }
+
+    .test-history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      padding: 0.4rem 0.25rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .test-history-item:last-child {
+      border-bottom: none;
+    }
+
+    .trend-arrow {
+      font-weight: bold;
+      margin-left: 0.35rem;
+      font-size: 0.85rem;
+    }
+
+    .delete-attempt-btn {
+      background: none;
+      border: none;
+      color: var(--red);
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 0.1rem 0.3rem;
+    }
+
+    /* TRENDS SECTION SVG STYLE */
+    #trends-chart-container {
+      width: 100%;
+      border-radius: 0.75rem;
+      background-color: rgba(15, 23, 42, 0.4);
+      padding: 0.5rem;
+    }
+
+    .chart-point {
+      cursor: pointer;
+      transition: r 0.15s, stroke-width 0.15s;
+    }
+    .chart-point:hover {
+      r: 8px;
+      stroke-width: 3px;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 0.4rem 0.6rem;
+      border-radius: 0.5rem;
+      font-size: 0.75rem;
+      pointer-events: none;
+      z-index: 100;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    /* SETTINGS CHAPTERS LIST */
+    .chapters-manager-list {
+      max-height: 250px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 0.75rem;
+      padding: 0.5rem;
+      background-color: var(--bg-input);
+      margin-bottom: 0.75rem;
+    }
+
+    .settings-chapter-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .settings-chapter-row:last-child {
+      border-bottom: none;
+    }
+
+    .settings-chapter-row input {
+      flex: 1;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 0.35rem 0.5rem;
+      border-radius: 0.35rem;
+      font-size: 0.85rem;
+    }
+
+    .settings-chapter-row input:focus {
+      background-color: var(--bg-card);
+      border-color: var(--border-color);
+    }
+
+    /* EMPTY STATES */
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+
+    /* CHARACTER COUNT */
+    .char-count {
+      text-align: right;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: -0.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    /* REVISION SCHEDULER STYLES */
+    .card.overdue {
+      border-color: var(--red);
+      background: linear-gradient(135deg, var(--bg-card), rgba(239, 68, 68, 0.02));
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.05);
+    }
+
+    .today-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.5rem;
+    }
+
+    .today-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .revision-action-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .rev-btn {
+      border: 1px solid var(--border-color);
+      border-radius: 0.5rem;
+      padding: 0.4rem 0.2rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-input);
       color: var(--text-color);
-      transition: var(--transition);
+      transition: all 0.2s;
     }
 
-    .modal-btn.primary {
-      background: var(--primary-color);
-      border: none;
-      color: #fff;
+    .rev-btn span.lbl {
+      font-size: 0.8rem;
     }
 
-    .modal-btn.primary:hover {
-      background: var(--primary-hover);
+    .rev-btn span.sub {
+      font-size: 0.62rem;
+      opacity: 0.7;
+      font-weight: 500;
+      margin-top: 0.1rem;
     }
 
-    .modal-btn.danger {
-      background: var(--red);
-      border: none;
-      color: #fff;
+    .rev-btn.btn-easy:hover, .rev-btn.btn-easy:active {
+      background-color: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green);
+    }
+    .rev-btn.btn-ok:hover, .rev-btn.btn-ok:active {
+      background-color: var(--yellow-bg);
+      color: var(--yellow);
+      border-color: var(--yellow);
+    }
+    .rev-btn.btn-hard:hover, .rev-btn.btn-hard:active {
+      background-color: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red);
     }
 
-    .modal-btn.danger:hover {
-      background: #dc2626;
+    /* HEATMAP INDICATORS */
+    .tile-due-badge {
+      position: absolute;
+      bottom: 3px;
+      right: 3px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--yellow);
+      box-shadow: 0 0 4px var(--yellow);
     }
-
-    /* HIDDEN ELEMENTS */
-    #file-input {
-      display: none;
+    .tile-overdue-badge {
+      position: absolute;
+      bottom: 3px;
+      right: 3px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--red);
+      box-shadow: 0 0 4px var(--red);
     }
   </style>
 </head>
-<body data-theme="dark">
+<body>
 
+  <!-- TOAST COMPONENT -->
+  <div id="toast-container"></div>
+
+  <!-- STICKY TOP COUNTDOWN HEADER -->
   <div class="app-container">
-    <!-- Header -->
-    <header>
-      <div class="brand">
-        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
-        </svg>
-        <h1>CA Revision</h1>
+    <div class="header-panel card" style="margin-top: 1rem; padding: 0.75rem;">
+      <div class="countdown-container">
+        <div class="countdown-days" id="exam-countdown">--d --h --m --s</div>
+        <div class="countdown-sub" id="countdown-subtitle">Time to Exam</div>
+        <div class="app-title">CA Foundation Command Centre</div>
       </div>
-      <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Theme" aria-label="Toggle Theme">
-        <!-- Sun icon -->
-        <svg id="sun-icon" style="display:none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
-        <!-- Moon icon -->
-        <svg id="moon-icon" style="width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;" viewBox="0 0 24 24">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-        </svg>
-      </button>
-    </header>
-
-    <!-- Overdue Decay Banner -->
-    <div class="decay-banner" id="decay-banner">
-      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-      </svg>
-      <div class="decay-banner-body">
-        <strong>Memory Faded!</strong>
-        <span id="decay-banner-text">Some chapters dropped a revision level because they were overdue by more than 7 days.</span>
-      </div>
-      <button class="decay-close" id="decay-close-btn">&times;</button>
-    </div>
-
-    <!-- ==================== SCREEN 1: TODAY ==================== -->
-    <main class="tab-content active" id="screen-today">
-      <div class="screen-title-bar">
-        <h2 class="screen-title">Today's Revisions</h2>
-        <span class="task-badge" id="today-task-badge">0</span>
-      </div>
-
-      <!-- Revision task list -->
-      <div id="today-tasks-container">
-        <!-- Rendered dynamically -->
-      </div>
-    </main>
-
-    <!-- ==================== SCREEN 2: ALL CHAPTERS ==================== -->
-    <main class="tab-content" id="screen-chapters">
-      <div class="screen-title-bar">
-        <h2 class="screen-title">All Chapters</h2>
-      </div>
-
-      <!-- Add Manual Chapter Trigger -->
-      <button class="add-manual-trigger" id="add-manual-toggle">
-        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-        </svg>
-        Add Chapter Manually
-      </button>
-
-      <!-- Add Manual Chapter Form -->
-      <form class="manual-add-form" id="manual-add-form">
-        <div class="form-group">
-          <label for="manual-chap-paper">Paper</label>
-          <select class="select-field" id="manual-chap-paper">
-            <option value="Paper 1 – Accounting">Paper 1 – Accounting</option>
-            <option value="Paper 2 – Business Laws">Paper 2 – Business Laws</option>
-            <option value="Paper 3 – Quantitative Aptitude">Paper 3 – Quantitative Aptitude</option>
-            <option value="Paper 4 – Business Economics">Paper 4 – Business Economics</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="manual-chap-name-select">Chapter Name</label>
-          <select class="select-field" id="manual-chap-name-select" required>
-            <!-- Populated dynamically -->
-          </select>
-        </div>
-        <div class="form-group">
-          <label for="manual-chap-date">Study Date</label>
-          <input type="date" class="input-field" id="manual-chap-date" required>
-        </div>
-        <button type="submit" class="submit-btn">
-          Add to Scheduler
-        </button>
-      </form>
-
-      <!-- Search and Filters -->
-      <div class="search-filter-bar">
-        <input type="text" class="input-field" id="chap-search" placeholder="Search chapters...">
-        <select class="select-field" id="chap-filter-paper">
-          <option value="ALL">All Papers</option>
-          <option value="Paper 1 – Accounting">Paper 1 – Accounting</option>
-          <option value="Paper 2 – Business Laws">Paper 2 – Business Laws</option>
-          <option value="Paper 3 – Quantitative Aptitude">Paper 3 – Quantitative Aptitude</option>
-          <option value="Paper 4 – Business Economics">Paper 4 – Business Economics</option>
-        </select>
-      </div>
-
-      <!-- Chapter Inventory database list -->
-      <div class="db-chapters-list" id="db-chapters-list">
-        <!-- Rendered dynamically -->
-      </div>
-    </main>
-
-    <!-- ==================== SCREEN 3: SETTINGS ==================== -->
-    <main class="tab-content" id="screen-settings">
-      <div class="screen-title-bar">
-        <h2 class="screen-title">Settings & Data</h2>
-      </div>
-
-      <!-- Stats Grid -->
-      <div class="stats-grid">
-        <div class="stat-card">
-          <div class="stat-value" id="stat-total-chapters">0</div>
-          <div class="stat-label">Total Tracked</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-mature-chapters">0</div>
-          <div class="stat-label">Mature (Lv. 5)</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-overdue-chapters">0</div>
-          <div class="stat-label">Overdue</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-value" id="stat-completed-revisions">0</div>
-          <div class="stat-label">Total Revs</div>
-        </div>
-      </div>
-
-      <div class="settings-group-title">Command Centre Sync</div>
-      <div class="settings-button-row">
-        <!-- Import Command Centre JSON -->
-        <button class="settings-btn" id="import-btn">
-          <div class="btn-desc-group">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-            </svg>
-            <div class="btn-meta">
-              <span class="title">Import from Command Centre</span>
-              <span class="desc">Upload exported JSON without resetting progress</span>
-            </div>
-          </div>
-          <svg style="width:16px; height:16px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-          </svg>
-        </button>
-      </div>
-
-      <div class="settings-group-title">Data Backup & Safety</div>
-      <div class="settings-button-row">
-        <!-- Export Data -->
-        <button class="settings-btn" id="export-btn">
-          <div class="btn-desc-group">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-            </svg>
-            <div class="btn-meta">
-              <span class="title">Export Scheduler Data</span>
-              <span class="desc">Download backup file offline</span>
-            </div>
-          </div>
-          <svg style="width:16px; height:16px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-          </svg>
-        </button>
-
-        <!-- Reset Database -->
-        <button class="settings-btn danger" id="reset-btn">
-          <div class="btn-desc-group">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-            </svg>
-            <div class="btn-meta">
-              <span class="title">Reset Scheduler</span>
-              <span class="desc">Clear database and start fresh</span>
-            </div>
-          </div>
-          <svg style="width:16px; height:16px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
-          </svg>
-        </button>
-      </div>
-    </main>
-
-    <!-- Floating bottom tabs -->
-    <nav class="tab-bar">
-      <button class="tab-item active" data-tab="screen-today">
-        <svg viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
-        </svg>
-        Today
-      </button>
-      <button class="tab-item" data-tab="screen-chapters">
-        <svg viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
-        </svg>
-        Chapters
-      </button>
-      <button class="tab-item" data-tab="screen-settings">
-        <svg viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
-          <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        Settings
-      </button>
-    </nav>
-  </div>
-
-  <!-- Saved Toast Notification -->
-  <div class="toast-container" id="toast-container">
-    <div class="toast">
-      <svg style="width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3;" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-      </svg>
-      Saved ✓
     </div>
   </div>
 
-  <!-- Dynamic Modal Backdrop -->
-  <div class="modal-overlay" id="modal-overlay">
-    <!-- Modal Box Content gets loaded dynamically -->
+  <!-- MAIN APP MODULES -->
+  <div class="app-container">
+
+    <!-- MODULE 0: TODAY'S REVISIONS -->
+    <section id="screen-today" class="app-screen active">
+      <!-- Today's Revisions Header -->
+      <div class="focus-panel-header" style="margin-top: 1rem; border-bottom: none; display: flex; justify-content: space-between; align-items: center; padding-bottom: 0;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--primary-color)" stroke-width="2.5"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9l2 2 4-4"></path></svg>
+          <h3 style="font-size: 1rem; text-transform: uppercase; letter-spacing: 0.02em;">Today's Revisions</h3>
+        </div>
+        <span class="badge" id="today-revisions-count-badge" style="background-color: var(--primary-color); color: white; padding: 0.2rem 0.5rem; font-size: 0.75rem; font-weight: 700; border-radius: 0.5rem;">0</span>
+      </div>
+      
+      <div id="today-revisions-list" style="margin-top: 0.75rem;">
+        <!-- Dyn. populated -->
+      </div>
+    </section>
+
+    <!-- MODULE 1: DASHBOARD -->
+    <section id="screen-dashboard" class="app-screen">
+      <!-- Readiness Cards -->
+      <div class="paper-grid" id="dashboard-papers-grid">
+        <!-- Dyn. populated Paper Cards -->
+      </div>
+
+      <!-- Weakest Focus Chapters Panel -->
+      <div class="card" style="padding: 1rem;">
+        <div class="focus-panel-header">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--accent-color)" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+          <h3>Focus Now (Weakest Chapters)</h3>
+        </div>
+        <div id="focus-list">
+          <!-- Dyn. populated top 5 items -->
+        </div>
+      </div>
+
+      <!-- Visual Heatmap Grid -->
+      <div class="card" style="padding: 1rem;">
+        <div class="focus-panel-header" style="border-bottom: none; margin-bottom: 0;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--primary-color)" stroke-width="2.5"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+          <h3>Syllabus Heatmap</h3>
+        </div>
+        <div id="heatmaps-container">
+          <!-- Grouped syllabus grids populated here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: TRENDS -->
+    <section id="screen-trends" class="app-screen">
+      <div class="card">
+        <div class="focus-panel-header">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--primary-color)" stroke-width="2.5"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          <h3>Readiness Curve</h3>
+        </div>
+        <div style="position: relative; margin-top: 1rem;">
+          <div id="chart-tooltip" class="chart-tooltip" style="display: none;"></div>
+          <div id="trends-chart-container"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 3: SETTINGS -->
+    <section id="screen-settings" class="app-screen">
+      <h2 style="margin-top: 0.5rem; margin-bottom: 1.25rem; cursor: pointer; text-align: center;" id="settings-main-title" onclick="handleSettingsTitleClick()">Settings</h2>
+      
+      <!-- Hidden Decay Test Card -->
+      <div class="card" id="decay-test-card" style="display: none; border: 1px solid var(--accent-color);">
+        <h3 style="margin-bottom: 1rem; color: var(--accent-color);">Decay Test Tool</h3>
+        <div class="form-group">
+          <label for="decay-test-paper-select">Select Paper</label>
+          <select id="decay-test-paper-select" class="form-select" onchange="populateDecayTestChapters()"></select>
+        </div>
+        <div class="form-group">
+          <label for="decay-test-chapter-select">Select Chapter</label>
+          <select id="decay-test-chapter-select" class="form-select"></select>
+        </div>
+        <div class="form-group">
+          <label for="decay-test-date">Set Last Activity Date</label>
+          <input type="date" id="decay-test-date" class="form-input">
+        </div>
+        <button class="btn btn-primary" style="width: 100%; margin-top: 0.5rem; background-color: var(--accent-color); border-color: var(--accent-color);" onclick="applyDecayTestDate()">Apply Activity Date</button>
+      </div>
+
+      <!-- Target Exam Setup -->
+      <div class="card">
+        <h3 style="margin-bottom: 1rem;">Exam Preferences</h3>
+        <div class="form-group">
+          <label for="settings-exam-date">Exam Date</label>
+          <input type="date" id="settings-exam-date" class="form-input" onchange="updateExamDate(this.value)">
+        </div>
+        <div class="form-group" style="margin-top: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-direction: row; margin-bottom: 0;">
+          <label style="margin-bottom: 0; font-size: 0.95rem; font-weight: 600;">Theme</label>
+          <button id="theme-btn" class="btn btn-secondary" style="min-height: 2.25rem; padding: 0 1rem;" onclick="toggleAppTheme()">Dark Theme</button>
+        </div>
+      </div>
+
+      <!-- Edit Syllabus Structure -->
+      <div class="card">
+        <h3 style="margin-bottom: 1rem;">Syllabus Editor</h3>
+        <div class="form-group">
+          <label for="settings-paper-select">Select Paper</label>
+          <select id="settings-paper-select" class="form-select" onchange="renderSettingsChaptersList()">
+            <option value="P1">Paper 1 – Accounting</option>
+            <option value="P2">Paper 2 – Business Laws</option>
+            <option value="P3">Paper 3 – Quantitative Aptitude</option>
+            <option value="P4">Paper 4 – Business Economics</option>
+          </select>
+        </div>
+        <div id="settings-chapters-list" class="chapters-manager-list">
+          <!-- Dyn. populated -->
+        </div>
+        <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem;">
+          <input type="text" id="new-chapter-input" class="form-input" style="flex: 1; padding: 0.6rem;" placeholder="Add Chapter Title...">
+          <button class="btn btn-primary" style="padding: 0 1rem;" onclick="addNewChapterToSelectedPaper()">Add</button>
+        </div>
+      </div>
+
+      <!-- Backup JSON System & Danger Zone -->
+      <div class="card">
+        <h3 style="margin-bottom: 1rem;">Data Security</h3>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-secondary" style="flex: 1;" onclick="triggerExportJSON()">Export JSON</button>
+          <label class="btn btn-secondary" style="flex: 1; text-align: center; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+            Import JSON
+            <input type="file" id="import-file-elem" style="display: none;" onchange="handleImportJSONSelect(event)">
+          </label>
+        </div>
+        
+        <h3 style="margin-top: 1.75rem; color: var(--red); margin-bottom: 0.75rem;">Danger Zone</h3>
+        <button class="btn btn-danger" style="width: 100%;" onclick="openResetModal1()">Reset All Data</button>
+      </div>
+    </section>
   </div>
 
-  <!-- Hidden File Input for Import -->
-  <input type="file" id="file-input" accept=".json">
+  <!-- FLOATING FIXED NAV BOTTOM BAR -->
+  <nav class="nav-bar">
+    <button class="nav-item active" id="nav-today" onclick="changeActiveTab('today')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+        <rect x="9" y="3" width="6" height="4" rx="2" ry="2"></rect>
+        <path d="M9 14l2 2 4-4"></path>
+      </svg>
+      <span>Today</span>
+    </button>
+    <button class="nav-item" id="nav-dashboard" onclick="changeActiveTab('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-item" id="nav-trends" onclick="changeActiveTab('trends')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+      <span>Trends</span>
+    </button>
+    <button class="nav-item" id="nav-settings" onclick="changeActiveTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
 
-  <!-- ==================== JAVASCRIPT CODE ==================== -->
+  <!-- PORTALS & MODALS -->
+  
+  <!-- Chapter Log Modal Sheet -->
+  <div class="modal-overlay" id="modal-chapter" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="modal-header-sub" id="modal-chapter-paper-code">Paper 1</div>
+          <h2 id="modal-chapter-title">Chapter Title Here</h2>
+        </div>
+        <button class="modal-close-btn" onclick="closeChapterModal()">&times;</button>
+      </div>
+      
+      <!-- Readiness Score Header badge -->
+      <div style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+        <span class="badge" id="modal-chapter-score-badge" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Score: --</span>
+        <span class="badge badge-untested" id="modal-chapter-untested-badge" style="display: none;">Untested</span>
+        <span class="badge badge-decay" id="modal-chapter-decay-badge" style="display: none;">Decaying</span>
+      </div>
+
+      <!-- Logger Forms -->
+      <div class="form-group">
+        <label>Study Status</label>
+        <div class="status-picker">
+          <button class="status-btn" id="status-not-started" onclick="setModalStatus('Not Started')">Not Started</button>
+          <button class="status-btn" id="status-studied-once" onclick="setModalStatus('Studied Once')">Studied Once</button>
+          <button class="status-btn" id="status-revised-1" onclick="setModalStatus('Revised 1x')">Revised 1x</button>
+          <button class="status-btn" id="status-revised-2" onclick="setModalStatus('Revised 2x+')">Revised 2x+</button>
+        </div>
+      </div>
+      
+      <div class="form-group" id="modal-studied-date-group">
+        <label for="modal-chapter-studied-date">Study Date (Initial Study)</label>
+        <input type="date" id="modal-chapter-studied-date" class="form-input" onchange="handleModalDateChange(this.value)">
+      </div>
+
+      <div class="form-group">
+        <label>Self Confidence</label>
+        <div class="stars-picker" id="modal-stars-container">
+          <span class="star" onclick="setModalConfidence(1)">★</span>
+          <span class="star" onclick="setModalConfidence(2)">★</span>
+          <span class="star" onclick="setModalConfidence(3)">★</span>
+          <span class="star" onclick="setModalConfidence(4)">★</span>
+          <span class="star" onclick="setModalConfidence(5)">★</span>
+        </div>
+      </div>
+
+      <!-- Add test attempts -->
+      <div class="form-group" style="border-top: 1px solid var(--border-color); padding-top: 1rem; margin-top: 1rem;">
+        <label style="font-weight: 600; color: var(--text-color);">Add Practice Test Attempt</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.5rem;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="font-size: 0.75rem;">Attempted</label>
+            <input type="number" id="test-input-attempted" class="form-input" min="1" placeholder="20" style="padding: 0.5rem;">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="font-size: 0.75rem;">Correct Answers</label>
+            <input type="number" id="test-input-correct" class="form-input" min="0" placeholder="18" style="padding: 0.5rem;">
+          </div>
+        </div>
+        <div class="form-group" style="margin-top: 0.5rem; margin-bottom: 0.5rem;">
+          <label style="font-size: 0.75rem;">Test Date</label>
+          <input type="date" id="test-input-date" class="form-input" style="padding: 0.5rem;">
+        </div>
+        <button class="btn btn-secondary" style="width: 100%; min-height: 2.25rem; padding: 0.4rem; font-size: 0.85rem;" onclick="addPracticeTestAttempt()">Add Attempt</button>
+      </div>
+
+      <!-- Practice test list with trend indicators -->
+      <div class="form-group" style="margin-top: 0.75rem;">
+        <label>Attempts History</label>
+        <div class="test-history-box" id="modal-test-history-list">
+          <!-- Dyn. populated -->
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top: 1rem;">
+        <label for="modal-chapter-note">Optional Notes (Max 200 chars)</label>
+        <textarea id="modal-chapter-note" class="form-textarea" maxlength="200" placeholder="Enter key weak formulas or adjustment notes..." oninput="updateModalNoteLength(this.value)"></textarea>
+        <div class="char-count" id="modal-note-char-count">0 / 200</div>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem; margin-top: 1.25rem;">
+        <button class="btn btn-primary" style="flex: 2;" onclick="saveChapterChanges()">Save Changes</button>
+        <button class="btn btn-secondary" style="flex: 1;" onclick="closeChapterModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup Overwrite Confirmation Dialog -->
+  <div class="modal-overlay" id="modal-import" style="display: none;">
+    <div class="modal-card" style="max-width: 380px;">
+      <h2 style="margin-bottom: 0.75rem;">Import Backup Preview</h2>
+      <div id="import-preview-content" style="font-size: 0.85rem; color: var(--text-color); margin-bottom: 1.25rem; line-height: 1.45; background-color: var(--bg-input); padding: 0.75rem; border-radius: 0.75rem; border: 1px solid var(--border-color);">
+        <!-- Summary loaded dynamically -->
+      </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <button class="btn btn-primary" style="flex: 1;" onclick="executeDataImport()">Overwrite Current Data</button>
+        <button class="btn btn-secondary" style="flex: 1;" onclick="closeImportModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Double Confirmation reset mod. 1 -->
+  <div class="modal-overlay" id="modal-reset-1" style="display: none;">
+    <div class="modal-card" style="max-width: 380px;">
+      <h2 style="color: var(--red); margin-bottom: 0.75rem;">Reset All Progress?</h2>
+      <p style="font-size: 0.85rem; margin-bottom: 1.25rem; color: var(--text-color);">
+        This action is irreversible. All of your chapter ratings, notes, test scores, and history curves will be deleted.
+      </p>
+      <div style="display: flex; gap: 0.5rem;">
+        <button class="btn btn-danger" style="flex: 1;" onclick="goToResetStep2()">Yes, Reset</button>
+        <button class="btn btn-secondary" style="flex: 1;" onclick="closeResetModal1()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Double Confirmation reset mod. 2 -->
+  <div class="modal-overlay" id="modal-reset-2" style="display: none;">
+    <div class="modal-card" style="max-width: 380px;">
+      <h2 style="color: var(--red); margin-bottom: 0.5rem;">Final Confirmation</h2>
+      <p style="font-size: 0.85rem; margin-bottom: 1rem; color: var(--text-muted);">
+        Type <strong style="color: var(--text-color);">RESET</strong> in uppercase to wipe all data.
+      </p>
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <input type="text" id="reset-confirm-input" class="form-input" placeholder="RESET" style="text-align: center; text-transform: uppercase;">
+      </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <button class="btn btn-danger" style="flex: 1;" onclick="confirmResetAllData()">Delete Everything</button>
+        <button class="btn btn-secondary" style="flex: 1;" onclick="closeResetModal2()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC SCRIPT -->
   <script>
-    // State Manager
-    let STATE = {
-      darkMode: true,
-      chapters: []
-    };
+    // Helper to safely parse local date strings consistently across browsers (especially iOS/mobile)
+    function parseLocalDate(dateStr) {
+      if (!dateStr) return new Date();
+      if (typeof dateStr === 'string' && !dateStr.includes('T')) {
+        const parts = dateStr.split('-');
+        if (parts.length === 3) {
+          const y = parseInt(parts[0], 10);
+          const m = parseInt(parts[1], 10) - 1;
+          const d = parseInt(parts[2], 10);
+          return new Date(y, m, d);
+        }
+      }
+      const d = new Date(dateStr);
+      return isNaN(d.getTime()) ? new Date() : d;
+    }
 
-    const LEVEL_INTERVALS = {
-      1: 1,
-      2: 3,
-      3: 7,
-      4: 21,
-      5: 30
-    };
-
-    const LEVEL_LABELS = {
+    const STAGE_LABELS = {
+      0: 'None',
       1: '1st Rev (+1d)',
       2: '2nd Rev (+3d)',
       3: '3rd Rev (+7d)',
       4: '4th Rev (+21d)',
       5: 'Mature (+30d)'
     };
-
-    const SYLLABUS = {
-      "Paper 1 – Accounting": [
-        "Theoretical Framework",
-        "Accounting Process",
-        "Bank Reconciliation Statement",
-        "Inventories",
-        "Depreciation and Amortisation",
-        "Bills of Exchange and Promissory Notes",
-        "Final Accounts of Sole Proprietors",
-        "Financial Statements of Not-for-Profit Organisations",
-        "Accounts from Incomplete Records",
-        "Partnership and LLP Accounts",
-        "Company Accounts"
-      ],
-      "Paper 2 – Business Laws": [
-        "Indian Regulatory Framework",
-        "Indian Contract Act 1872",
-        "Sale of Goods Act 1930",
-        "Indian Partnership Act 1932",
-        "LLP Act 2008",
-        "Companies Act 2013",
-        "Negotiable Instruments Act 1881"
-      ],
-      "Paper 3 – Quantitative Aptitude": [
-        "Ratio, Proportion, Indices, Logarithms",
-        "Equations",
-        "Linear Inequalities",
-        "Mathematics of Finance",
-        "Permutations and Combinations",
-        "Sequence and Series",
-        "Sets, Relations and Functions",
-        "Basics of Calculus",
-        "Number Series, Coding-Decoding, Odd Man Out",
-        "Direction Tests",
-        "Seating Arrangements",
-        "Blood Relations",
-        "Statistical Representation of Data",
-        "Central Tendency and Dispersion",
-        "Probability",
-        "Theoretical Distributions",
-        "Correlation and Regression",
-        "Index Numbers"
-      ],
-      "Paper 4 – Business Economics": [
-        "Nature and Scope of Business Economics",
-        "Theory of Demand and Supply",
-        "Theory of Production and Cost",
-        "Price Determination in Different Markets",
-        "Determination of National Income",
-        "Business Cycles",
-        "Public Finance",
-        "Money Market",
-        "International Trade",
-        "Indian Economy"
-      ]
-    };
-
-    // Date Utilities
-    function parseLocalDate(dateStr) {
-      if (!dateStr) return new Date();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
-        return new Date(dateStr + 'T00:00:00');
-      }
-      const parsed = new Date(dateStr);
-      if (isNaN(parsed.getTime())) return new Date();
-      return parsed;
-    }
 
     function getLocalDateString(date) {
       let d;
@@ -1253,7 +1291,6 @@
       return getLocalDateString(date);
     }
 
-    // Fixed utility to calculate exact days difference without timezone drift
     function getDaysBetween(dateStr1, dateStr2) {
       const d1 = parseLocalDate(dateStr1);
       const d2 = parseLocalDate(dateStr2);
@@ -1261,373 +1298,1465 @@
       return Math.round(diffTime / (1000 * 60 * 60 * 24));
     }
 
-    function formatDateFriendly(dateStr) {
-      const date = parseLocalDate(dateStr);
-      const options = { month: 'short', day: 'numeric', year: 'numeric' };
-      return date.toLocaleDateString('en-US', options);
+    // DEFAULT SYLLABUS DATA TO POPULATE ON COLD START
+    const defaultSyllabus = {
+      P1: {
+        title: "Paper 1 – Accounting",
+        chapters: [
+          { id: "p1_c1", title: "Theoretical Framework", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p1_c2", title: "Accounting Process", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p1_c3", title: "Bank Reconciliation Statement", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p1_c4", title: "Inventories", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p1_c5", title: "Depreciation and Amortisation", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p1_c6", title: "Bills of Exchange and Promissory Notes", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p1_c7", title: "Final Accounts of Sole Proprietors", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p1_c8", title: "Financial Statements of Not-for-Profit Organisations", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p1_c9", title: "Accounts from Incomplete Records", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p1_c10", title: "Partnership and LLP Accounts", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p1_c11", title: "Company Accounts", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true }
+        ]
+      },
+      P2: {
+        title: "Paper 2 – Business Laws",
+        chapters: [
+          { id: "p2_c1", title: "Indian Regulatory Framework", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p2_c2", title: "Indian Contract Act 1872", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p2_c3", title: "Sale of Goods Act 1930", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p2_c4", title: "Indian Partnership Act 1932", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p2_c5", title: "LLP Act 2008", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p2_c6", title: "Companies Act 2013", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p2_c7", title: "Negotiable Instruments Act 1881", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true }
+        ]
+      },
+      P3: {
+        title: "Paper 3 – Quantitative Aptitude",
+        chapters: [
+          { id: "p3_c1", title: "Ratio, Proportion, Indices, Logarithers", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c2", title: "Equations", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c3", title: "Linear Inequalities", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c4", title: "Mathematics of Finance", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c5", title: "Permutations and Combinations", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c6", title: "Sequence and Series", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c7", title: "Sets, Relations and Functions", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c8", title: "Basics of Calculus", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c9", title: "Number Series, Coding-Decoding, Odd Man Out", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c10", title: "Direction Tests", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c11", title: "Seating Arrangements", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c12", title: "Blood Relations", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c13", title: "Statistical Representation of Data", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c14", title: "Central Tendency and Dispersion", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c15", title: "Probability", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c16", title: "Theoretical Distributions", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c17", title: "Correlation and Regression", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p3_c18", title: "Index Numbers", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true }
+        ]
+      },
+      P4: {
+        title: "Paper 4 – Business Economics",
+        chapters: [
+          { id: "p4_c1", title: "Nature and Scope of Business Economics", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p4_c2", title: "Theory of Demand and Supply", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p4_c3", title: "Theory of Production and Cost", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p4_c4", title: "Price Determination in Different Markets", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p4_c5", title: "Determination of National Income", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p4_c6", title: "Business Cycles", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p4_c7", title: "Public Finance", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p4_c8", title: "Money Market", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p4_c9", title: "International Trade", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true },
+          { id: "p4_c10", title: "Indian Economy", status: "Not Started", confidence: 1, note: "", tests: [], lastStatusUpdateDate: new Date().toISOString(), visible: true }
+        ]
+      }
+    };
+
+    // LOCAL STORAGE STATE MANAGEMENT
+    const STORAGE_KEY = "ca_foundation_command_state";
+    let state = {
+      examDate: "2026-11-15",
+      darkMode: true,
+      papers: JSON.parse(JSON.stringify(defaultSyllabus)),
+      snapshots: []
+    };
+
+    // Check if localStorage is available and accessible (prevents crash on mobile file:// views)
+    let isLocalStorageAvailable = false;
+    try {
+      const testKey = "__storage_test__";
+      localStorage.setItem(testKey, testKey);
+      localStorage.removeItem(testKey);
+      isLocalStorageAvailable = true;
+    } catch (e) {
+      console.warn("localStorage is blocked or unavailable. Falling back to in-memory storage.");
     }
 
-    // Normalized Paper Name Logic
-    function normalizePaperName(title) {
-      if (!title) return 'Paper 1 – Accounting';
-      const upper = title.toUpperCase();
-      if (upper.includes('PAPER 1') || upper.includes('ACCOUNTING')) {
-        return 'Paper 1 – Accounting';
+    function migrateStateForScheduler() {
+      let migrated = false;
+      for (const pId in state.papers) {
+        state.papers[pId].chapters.forEach(ch => {
+          if (ch.lastStudiedDate === undefined) {
+            ch.lastStudiedDate = null;
+            ch.revisionStage = 0;
+            ch.nextRevisionDueDate = null;
+            ch.lastDifficultyRating = null;
+            ch.consecutiveEasy = 0;
+            
+            // Bootstrap schedule if already studied in Command Centre
+            if (ch.status && ch.status !== "Not Started") {
+              const activityDate = ch.lastStatusUpdateDate ? getLocalDateString(parseLocalDate(ch.lastStatusUpdateDate)) : getLocalDateString();
+              ch.lastStudiedDate = activityDate;
+              ch.revisionStage = 1;
+              ch.nextRevisionDueDate = addDays(activityDate, 1);
+            }
+            migrated = true;
+          }
+        });
       }
-      if (upper.includes('PAPER 2') || upper.includes('BUSINESS LAWS') || upper.includes('LAW')) {
-        return 'Paper 2 – Business Laws';
+      if (migrated) {
+        saveStateSilently();
       }
-      if (upper.includes('PAPER 3') || upper.includes('QUANTITATIVE') || upper.includes('APTITUDE')) {
-        return 'Paper 3 – Quantitative Aptitude';
-      }
-      if (upper.includes('PAPER 4') || upper.includes('ECONOMICS') || upper.includes('BUSINESS ECONOMICS')) {
-        return 'Paper 4 – Business Economics';
-      }
-      return title;
     }
 
-    // Save & Sync Functions
-    function initLocalStorage() {
-      const stored = localStorage.getItem('ca_revision_scheduler');
-      if (stored) {
+    // Initialize/Load state
+    function loadState() {
+      if (isLocalStorageAvailable) {
         try {
-          STATE = JSON.parse(stored);
-          if (!STATE.chapters) STATE.chapters = [];
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.papers) {
+              state = parsed;
+            }
+          } else {
+            saveStateSilently();
+          }
         } catch (e) {
-          console.error("Local storage parsing error, resetting storage.", e);
-          saveState(false);
+          console.error("Failed to read from localStorage:", e);
         }
-      } else {
-        saveState(false);
+      }
+      
+      // Upgrade state models for scheduler
+      migrateStateForScheduler();
+      
+      // Sync theme settings on load
+      setThemeMode(state.darkMode !== false);
+      
+      // Capture daily snapshots when opened
+      recordDailySnapshot();
+    }
+
+    function saveState(showToastFlag = true) {
+      if (!isLocalStorageAvailable) {
+        if (showToastFlag) {
+          showToast("Saved in memory (Storage blocked by browser) ⚠");
+        }
+        return;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (showToastFlag) {
+          showToast("Saved ✓");
+        }
+      } catch (e) {
+        console.error("Failed to save to localStorage:", e);
+        if (showToastFlag) {
+          showToast("Save failed ✗");
+        }
       }
     }
 
-    function saveState(showToast = true) {
-      localStorage.setItem('ca_revision_scheduler', JSON.stringify(STATE));
-      if (showToast) {
-        triggerSavedToast();
-      }
+    function saveStateSilently() {
+      saveState(false);
     }
 
-    function triggerSavedToast() {
-      const toast = document.getElementById('toast-container');
-      toast.classList.add('active');
+    // TOAST NOTIFICATION SYSTEM
+    function showToast(message) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      toast.textContent = message;
+      container.appendChild(toast);
+      
+      setTimeout(() => toast.classList.add("show"), 10);
       setTimeout(() => {
-        toast.classList.remove('active');
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 300);
       }, 1500);
     }
 
-    // Scheduling business logic
-    function completeRevision(chapterId, difficulty) {
-      const idx = STATE.chapters.findIndex(c => c.id === chapterId);
-      if (idx === -1) return;
-
-      const ch = STATE.chapters[idx];
-      const currentLevel = ch.level;
-      const todayStr = getLocalDateString();
+    // INTERACTIVE SCORE/ACCURACY CALCULATIONS
+    function calculateChapterScore(chapter) {
+      const confidenceWeight = chapter.confidence * 20; // Range: 20 to 100
       
-      let newLevel = currentLevel;
-      let newConsecutiveEasy = ch.consecutiveEasy || 0;
-
-      if (difficulty === 'Hard') {
-        newConsecutiveEasy = 0;
-      } else if (difficulty === 'OK') {
-        newLevel = Math.min(5, currentLevel + 1);
-        newConsecutiveEasy = 0;
-      } else if (difficulty === 'Easy') {
-        newConsecutiveEasy += 1;
-        if (newConsecutiveEasy === 2) {
-          newLevel = Math.min(5, currentLevel + 2);
-          newConsecutiveEasy = 0;
+      const tests = chapter.tests || [];
+      // Ensure they are sorted oldest to newest by parsing the dates safely
+      const sortedTests = [...tests].sort((a, b) => parseLocalDate(a.date) - parseLocalDate(b.date));
+      const n = sortedTests.length;
+      
+      let weightedTestAccuracy = 0;
+      let isUntested = n === 0;
+      
+      if (!isUntested) {
+        if (n === 1) {
+          weightedTestAccuracy = sortedTests[0].attempted > 0 
+            ? (sortedTests[0].correct / sortedTests[0].attempted) * 100 
+            : 0;
+        } else if (n === 2) {
+          const acc0 = sortedTests[0].attempted > 0 ? (sortedTests[0].correct / sortedTests[0].attempted) * 100 : 0;
+          const acc1 = sortedTests[1].attempted > 0 ? (sortedTests[1].correct / sortedTests[1].attempted) * 100 : 0;
+          weightedTestAccuracy = (acc1 * 3 + acc0 * 2) / 5;
         } else {
-          newLevel = Math.min(5, currentLevel + 1);
-        }
-      }
-
-      const interval = LEVEL_INTERVALS[newLevel];
-      const newDueDate = addDays(todayStr, interval);
-
-      STATE.chapters[idx] = {
-        ...ch,
-        level: newLevel,
-        dueDate: newDueDate,
-        consecutiveEasy: newConsecutiveEasy,
-        lastCompletedDate: todayStr,
-        history: [
-          ...(ch.history || []),
-          {
-            date: todayStr,
-            action: 'completed',
-            difficulty,
-            previousLevel: currentLevel,
-            newLevel: newLevel,
-            newDueDate: newDueDate
+          // Last is weight 3, Second Last is weight 2, others weight 1
+          const accLast = sortedTests[n-1].attempted > 0 ? (sortedTests[n-1].correct / sortedTests[n-1].attempted) * 100 : 0;
+          const accSecondLast = sortedTests[n-2].attempted > 0 ? (sortedTests[n-2].correct / sortedTests[n-2].attempted) * 100 : 0;
+          let sumOlderAcc = 0;
+          for (let i = 0; i < n - 2; i++) {
+            sumOlderAcc += sortedTests[i].attempted > 0 ? (sortedTests[i].correct / sortedTests[i].attempted) * 100 : 0;
           }
-        ]
+          weightedTestAccuracy = (accLast * 3 + accSecondLast * 2 + sumOlderAcc) / (5 + (n - 2));
+        }
+      }
+      
+      // Calculate Base Score
+      let baseScore = 0;
+      if (isUntested) {
+        baseScore = confidenceWeight;
+      } else {
+        baseScore = 0.6 * weightedTestAccuracy + 0.4 * confidenceWeight;
+      }
+      
+      // Find last activity date
+      let lastActivityDate = parseLocalDate(chapter.lastStatusUpdateDate || new Date());
+      sortedTests.forEach(t => {
+        const testD = parseLocalDate(t.date);
+        if (testD > lastActivityDate) {
+          lastActivityDate = testD;
+        }
+      });
+      
+      const today = new Date();
+      const diffTime = today - lastActivityDate;
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+      
+      // Decay Rules: subtract 2 points per week beyond 21 days (floor at minus 20)
+      let decayPoints = 0;
+      if (diffDays > 21) {
+        const weeksBeyond = Math.floor((diffDays - 21) / 7);
+        decayPoints = Math.min(20, weeksBeyond * 2);
+      }
+      
+      const finalScore = Math.max(0, baseScore - decayPoints);
+      
+      return {
+        score: Math.round(finalScore),
+        isUntested: isUntested,
+        decayPoints: Math.round(decayPoints),
+        daysSinceLastActivity: diffDays,
+        weightedTestAccuracy: Math.round(weightedTestAccuracy * 10) / 10
       };
-
-      saveState(true);
-      renderUI();
     }
 
-    // Overdue Memory Decay Logic
-    function applyMemoryDecay() {
-      const todayStr = getLocalDateString();
-      let decayCount = 0;
+    function getZone(score) {
+      if (score < 50) return "red";
+      if (score < 70) return "yellow";
+      return "green";
+    }
 
-      STATE.chapters = STATE.chapters.map(ch => {
-        const daysOverdue = getDaysBetween(ch.dueDate, todayStr);
-        if (daysOverdue > 7) {
-          const oldLevel = ch.level;
-          const newLevel = Math.max(1, oldLevel - 1);
-          decayCount++;
-          return {
-            ...ch,
-            level: newLevel,
-            dueDate: todayStr, // Reset due date to today so they can do it now
-            consecutiveEasy: 0,
-            history: [
-              ...(ch.history || []),
-              {
-                date: todayStr,
-                action: 'decayed',
-                previousLevel: oldLevel,
-                newLevel: newLevel,
-                newDueDate: todayStr
-              }
-            ]
-          };
+    // PAPER AND OVERALL METRICS
+    function getPaperMetrics(paperId) {
+      const paper = state.papers[paperId];
+      if (!paper) return { score: 0, completed: 0, total: 0 };
+      
+      const activeChapters = paper.chapters.filter(c => c.visible !== false);
+      const total = activeChapters.length;
+      if (total === 0) return { score: 0, completed: 0, total: 0 };
+      
+      let sumScores = 0;
+      let completedCount = 0;
+      
+      activeChapters.forEach(ch => {
+        const chMetrics = calculateChapterScore(ch);
+        sumScores += chMetrics.score;
+        if (ch.status !== "Not Started") {
+          completedCount++;
         }
-        return ch;
       });
+      
+      return {
+        score: Math.round((sumScores / total) * 10) / 10,
+        completed: completedCount,
+        total: total
+      };
+    }
 
-      if (decayCount > 0) {
-        saveState(false);
-        const banner = document.getElementById('decay-banner');
-        const text = document.getElementById('decay-banner-text');
-        text.innerText = `${decayCount} chapter${decayCount > 1 ? 's' : ''} dropped a revision level because they were overdue by more than 7 days. They are now pinned to Today.`;
-        banner.style.display = 'flex';
+    function calculateOverallReadiness() {
+      let sumScores = 0;
+      let totalChapters = 0;
+      
+      for (const pId in state.papers) {
+        const activeChapters = state.papers[pId].chapters.filter(c => c.visible !== false);
+        activeChapters.forEach(ch => {
+          sumScores += calculateChapterScore(ch).score;
+          totalChapters++;
+        });
+      }
+      
+      return totalChapters > 0 ? Math.round((sumScores / totalChapters) * 10) / 10 : 0;
+    }
+
+    // EXAM COUNTDOWN TIMER
+    function startCountdown() {
+      function update() {
+        const countdownEl = document.getElementById("exam-countdown");
+        const examDateVal = state.examDate;
+        
+        if (!examDateVal) {
+          countdownEl.innerHTML = "Set Date in Settings";
+          return;
+        }
+        
+        const target = parseLocalDate(examDateVal).getTime();
+        const now = new Date().getTime();
+        const diff = target - now;
+        
+        if (diff <= 0) {
+          countdownEl.innerHTML = "EXAM DAY HAS ARRIVED! 🎉";
+          return;
+        }
+        
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        
+        countdownEl.innerHTML = `${days}d &nbsp;${hours.toString().padStart(2, '0')}h ${minutes.toString().padStart(2, '0')}m ${seconds.toString().padStart(2, '0')}s`;
+      }
+      update();
+      setInterval(update, 1000);
+    }
+
+    // NAV TAB SWITCHER
+    function changeActiveTab(tabId) {
+      // Toggle screens
+      document.querySelectorAll(".app-screen").forEach(screen => {
+        screen.classList.remove("active");
+      });
+      document.getElementById(`screen-${tabId}`).classList.add("active");
+      
+      // Toggle nav buttons
+      document.querySelectorAll(".nav-item").forEach(item => {
+        item.classList.remove("active");
+      });
+      document.getElementById(`nav-${tabId}`).classList.add("active");
+      
+      // Additional screen specific updates
+      if (tabId === "today") {
+        applyOverdueDecay();
+        renderTodayRevisions();
+      } else if (tabId === "dashboard") {
+        applyOverdueDecay();
+        renderDashboard();
+      } else if (tabId === "trends") {
+        renderTrendsCurve();
+      } else if (tabId === "settings") {
+        // Sync date inputs
+        document.getElementById("settings-exam-date").value = state.examDate || "";
+        renderSettingsChaptersList();
+        // Reset secret settings title click count
+        settingsTitleClickCount = 0;
       }
     }
 
-    // Populate manual chapter dropdown based on paper selection
-    function populateChaptersDropdown() {
-      const paperVal = document.getElementById('manual-chap-paper').value;
-      const chapterSelect = document.getElementById('manual-chap-name-select');
-      const chapters = SYLLABUS[paperVal] || [];
-      chapterSelect.innerHTML = chapters.map(chap => `<option value="${chap}">${chap}</option>`).join('');
+    // VISUAL GRAPH RENDERING SYSTEM (SVG-BASED)
+    function recordDailySnapshot() {
+      const todayStr = new Date().toISOString().split('T')[0]; // Format YYYY-MM-DD
+      const score = calculateOverallReadiness();
+      
+      if (!state.snapshots) {
+        state.snapshots = [];
+      }
+      
+      const existingIdx = state.snapshots.findIndex(s => s.date === todayStr);
+      if (existingIdx !== -1) {
+        state.snapshots[existingIdx].score = score;
+      } else {
+        state.snapshots.push({ date: todayStr, score: score });
+      }
+      saveStateSilently();
     }
 
-    document.getElementById('manual-chap-paper').addEventListener('change', populateChaptersDropdown);
-
-    // Manual add chapter form
-    document.getElementById('manual-add-form').addEventListener('submit', function(e) {
-      e.preventDefault();
-      const paper = document.getElementById('manual-chap-paper').value;
-      const name = document.getElementById('manual-chap-name-select').value;
-      const studyDate = document.getElementById('manual-chap-date').value;
-
-      if (!name || !studyDate) return;
-
-      // Duplicate check (exact match against currently tracked chapters)
-      const isAlreadyTracked = STATE.chapters.some(ch => ch.name.trim().toLowerCase() === name.trim().toLowerCase());
-      if (isAlreadyTracked) {
-        alert("This chapter is already in your revision scheduler.");
+    function renderTrendsCurve() {
+      const container = document.getElementById("trends-chart-container");
+      if (!container) return;
+      
+      const snapshots = state.snapshots || [];
+      
+      // Empty state
+      if (snapshots.length < 2) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="var(--text-muted)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path><path d="M22 12A10 10 0 0 0 12 2v10z"></path></svg>
+            <p>Trends require at least 2 days of daily snapshots. Current Readiness is <strong>${calculateOverallReadiness()}%</strong>.</p>
+          </div>
+        `;
         return;
       }
+      
+      // Sort snapshots by date safely
+      const sortedSnaps = [...snapshots].sort((a, b) => parseLocalDate(a.date) - parseLocalDate(b.date));
+      
+      // Layout dimensions
+      const width = container.clientWidth || 450;
+      const height = 220;
+      const padLeft = 35;
+      const padRight = 15;
+      const padTop = 15;
+      const padBottom = 30;
+      
+      const cWidth = width - padLeft - padRight;
+      const cHeight = height - padTop - padBottom;
+      
+      const points = sortedSnaps.map((snap, idx) => {
+        const x = padLeft + (idx / (sortedSnaps.length - 1)) * cWidth;
+        const y = padTop + cHeight - (snap.score / 100) * cHeight;
+        return { x, y, score: snap.score, date: snap.date };
+      });
+      
+      let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" style="overflow: visible;">`;
+      
+      // Definitions
+      svg += `
+        <defs>
+          <linearGradient id="area-gradient" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--primary-color)" stop-opacity="0.25" />
+            <stop offset="100%" stop-color="var(--primary-color)" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+      `;
+      
+      // Draw grid ticks
+      const ticks = [0, 25, 50, 75, 100];
+      ticks.forEach(t => {
+        const y = padTop + cHeight - (t / 100) * cHeight;
+        svg += `
+          <line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="var(--border-color)" stroke-width="1" stroke-dasharray="3,3" />
+          <text x="${padLeft - 8}" y="${y + 3}" fill="var(--text-muted)" font-size="9" text-anchor="end">${t}%</text>
+        `;
+      });
+      
+      // Connect points (Line and Shaded Area)
+      let linePath = "";
+      points.forEach((pt, i) => {
+        if (i === 0) linePath += `M ${pt.x} ${pt.y}`;
+        else linePath += ` L ${pt.x} ${pt.y}`;
+      });
+      
+      // Shaded area
+      const areaPath = `${linePath} L ${points[points.length-1].x} ${padTop + cHeight} L ${points[0].x} ${padTop + cHeight} Z`;
+      svg += `<path d="${areaPath}" fill="url(#area-gradient)" />`;
+      
+      // Curve line
+      svg += `<path d="${linePath}" fill="none" stroke="var(--primary-color)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
+      
+      // Interactive points
+      points.forEach((pt, i) => {
+        svg += `
+          <circle cx="${pt.x}" cy="${pt.y}" r="4.5" fill="var(--bg-card)" stroke="var(--primary-color)" stroke-width="2" class="chart-point" data-idx="${i}" onclick="showChartTooltip(${pt.x}, ${pt.y}, '${pt.date}', ${pt.score})" />
+        `;
+        
+        // Date labels (Sparingly)
+        const showLabel = points.length <= 7 || i === 0 || i === points.length - 1 || i === Math.floor(points.length / 2);
+        if (showLabel) {
+          const dateObj = parseLocalDate(pt.date);
+          const lbl = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+          svg += `
+            <text x="${pt.x}" y="${height - 10}" fill="var(--text-muted)" font-size="9" text-anchor="middle">${lbl}</text>
+          `;
+        }
+      });
+      
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
 
-      // level 1 first revision scheduled Study Date + 1 day
-      const firstDueDate = addDays(studyDate, 1);
+    function showChartTooltip(x, y, dateStr, score) {
+      const tooltip = document.getElementById("chart-tooltip");
+      const dateObj = parseLocalDate(dateStr);
+      const formattedDate = dateObj.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+      
+      tooltip.style.display = "block";
+      tooltip.innerHTML = `<strong>${score.toFixed(1)}%</strong><br><span style="font-size:0.7rem; color:var(--text-muted);">${formattedDate}</span>`;
+      
+      const tooltipRect = tooltip.getBoundingClientRect();
+      
+      tooltip.style.left = `${x - tooltipRect.width / 2}px`;
+      tooltip.style.top = `${y - tooltipRect.height - 10}px`;
+      
+      // Auto hide after 2.5 seconds
+      if (window.tooltipTimeout) clearTimeout(window.tooltipTimeout);
+      window.tooltipTimeout = setTimeout(() => {
+        tooltip.style.display = "none";
+      }, 2500);
+    }
 
-      const newChap = {
-        id: 'chap_' + Date.now() + Math.random().toString(36).substr(2, 4),
-        name,
-        paper,
-        studyDate,
-        level: 1,
-        dueDate: firstDueDate,
-        consecutiveEasy: 0,
-        lastCompletedDate: null,
-        history: []
-      };
-
-      STATE.chapters.push(newChap);
-      saveState(true);
-
-      // Reset form
-      document.getElementById('manual-chap-date').value = getLocalDateString();
-      document.getElementById('manual-add-form').style.display = 'none';
-
-      renderUI();
-    });
-
-    // Toggle manual add card
-    document.getElementById('add-manual-toggle').addEventListener('click', () => {
-      const form = document.getElementById('manual-add-form');
-      form.style.display = (form.style.display === 'flex') ? 'none' : 'flex';
-      if (form.style.display === 'flex') {
-        populateChaptersDropdown();
+    // DASHBOARD VIEWS ENGINE
+    function renderDashboard() {
+      // 1. Render Paper Cards
+      const papersGrid = document.getElementById("dashboard-papers-grid");
+      papersGrid.innerHTML = "";
+      
+      const papersMeta = [
+        { id: "P1", code: "Paper 1", title: "Accounting" },
+        { id: "P2", code: "Paper 2", title: "Business Laws" },
+        { id: "P3", code: "Paper 3", title: "Quantitative Aptitude" },
+        { id: "P4", code: "Paper 4", title: "Business Economics" }
+      ];
+      
+      papersMeta.forEach(pm => {
+        const metrics = getPaperMetrics(pm.id);
+        const radius = 20;
+        const circ = 2 * Math.PI * radius; // 125.66
+        const offset = circ - (metrics.score / 100) * circ;
+        const color = getZone(metrics.score);
+        const strokeColor = `var(--${color})`;
+        
+        const card = document.createElement("div");
+        card.className = "paper-card card";
+        card.onclick = () => {
+          // Open Settings or jump to the paper's syllabus editor if tapped, or modal? 
+          // Best to scroll down to heatmap or open settings. Here, we scroll to its heatmap.
+          const element = document.getElementById(`heatmap-head-${pm.id}`);
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        };
+        
+        card.innerHTML = `
+          <div class="paper-details">
+            <span class="paper-code-tag">${pm.code}</span>
+            <h3 class="paper-card-title">${pm.title}</h3>
+            <span class="paper-card-sub">${metrics.completed}/${metrics.total} Chapters</span>
+          </div>
+          <div class="progress-ring-box">
+            <svg class="progress-ring" width="50" height="50">
+              <circle class="progress-ring-bg" stroke="var(--border-color)" stroke-width="4.5" fill="transparent" r="${radius}" cx="25" cy="25" />
+              <circle class="progress-ring-fg" stroke="${strokeColor}" stroke-width="4.5" fill="transparent" r="${radius}" cx="25" cy="25" 
+                stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
+            </svg>
+            <div class="progress-ring-label" style="color: ${strokeColor};">${Math.round(metrics.score)}%</div>
+          </div>
+        `;
+        papersGrid.appendChild(card);
+      });
+      
+      // 2. Render Focus Now list (Top 5 weakest chapters)
+      const focusList = document.getElementById("focus-list");
+      focusList.innerHTML = "";
+      
+      let allActiveChapters = [];
+      for (const pId in state.papers) {
+        const paper = state.papers[pId];
+        paper.chapters.forEach((ch, idx) => {
+          // Focus Now excludes status "Not Started" and hidden chapters
+          if (ch.visible !== false && ch.status !== "Not Started") {
+            const chMetrics = calculateChapterScore(ch);
+            allActiveChapters.push({
+              paperId: pId,
+              paperTitle: paper.title,
+              chapter: ch,
+              metrics: chMetrics,
+              chapterIndex: idx
+            });
+          }
+        });
       }
-    });
+      
+      // Sort by score ascending, then by confidence ascending
+      allActiveChapters.sort((a, b) => {
+        if (a.metrics.score !== b.metrics.score) {
+          return a.metrics.score - b.metrics.score;
+        }
+        return a.chapter.confidence - b.chapter.confidence;
+      });
+      
+      const top5 = allActiveChapters.slice(0, 5);
+      
+      if (top5.length === 0) {
+        focusList.innerHTML = `
+          <div class="empty-state" style="padding: 1rem 0;">
+            <p>No studied chapters yet. Mark some chapters as studied to see focus tasks!</p>
+          </div>
+        `;
+      } else {
+        top5.forEach(item => {
+          const ch = item.chapter;
+          const paperCode = item.paperId;
+          const scoreStr = item.metrics.isUntested ? "Untested" : `${item.metrics.score}%`;
+          const scoreColor = item.metrics.isUntested ? "var(--text-muted)" : `var(--${getZone(item.metrics.score)})`;
+          
+          // Action rule selection
+          let actionLine = "Revise and test";
+          const hasTests = ch.tests && ch.tests.length > 0;
+          const scoreVal = item.metrics.score;
+          const isDecayed = item.metrics.decayPoints > 0;
+          
+          if (!hasTests) {
+            actionLine = "Take a chapter test";
+          } else if (scoreVal < 50) {
+            actionLine = "Restudy, then retest";
+          } else if (scoreVal >= 50 && scoreVal < 70) {
+            actionLine = "Revise + 20 MCQs";
+          } else if (scoreVal >= 70 && isDecayed) {
+            actionLine = "Quick revision to refresh";
+          } else {
+            actionLine = "Mastered! Keep it up";
+          }
+          
+          const row = document.createElement("div");
+          row.className = "focus-item";
+          row.style.borderLeftColor = scoreColor;
+          row.onclick = () => openChapterModal(item.paperId, ch.id);
+          
+          row.innerHTML = `
+            <div class="focus-left">
+              <div class="focus-chapter-title">${paperCode}.${item.chapterIndex + 1}: ${ch.title}</div>
+              <div class="focus-action-line">${actionLine}</div>
+            </div>
+            <div class="focus-score" style="background-color: ${item.metrics.isUntested ? 'var(--grey-bg)' : `var(--${getZone(item.metrics.score)}-bg)`}; color: ${scoreColor};">
+              ${scoreStr}
+            </div>
+          `;
+          focusList.appendChild(row);
+        });
+      }
+      
+      // 3. Render Heatmaps
+      const heatmapsContainer = document.getElementById("heatmaps-container");
+      heatmapsContainer.innerHTML = "";
+      
+      for (const pId in state.papers) {
+        const paper = state.papers[pId];
+        const activeChapters = paper.chapters.filter(c => c.visible !== false);
+        
+        if (activeChapters.length === 0) continue;
+        
+        const paperMetrics = getPaperMetrics(pId);
+        
+        const section = document.createElement("div");
+        section.innerHTML = `
+          <div class="heatmap-header" id="heatmap-head-${pId}">${paper.title} (${Math.round(paperMetrics.score)}% Readiness)</div>
+        `;
+        
+        const grid = document.createElement("div");
+        grid.className = "heatmap-grid";
+        
+        paper.chapters.forEach((ch, idx) => {
+          if (ch.visible === false) return; // skip hidden
+          
+          const chMetrics = calculateChapterScore(ch);
+          let tileClass = "zone-grey";
+          if (ch.status !== "Not Started" || chMetrics.isUntested === false) {
+            tileClass = `zone-${getZone(chMetrics.score)}`;
+          }
+          
+          const tile = document.createElement("div");
+          tile.className = `heatmap-tile ${tileClass}`;
+          tile.textContent = idx + 1;
+          tile.onclick = () => openChapterModal(pId, ch.id);
+          
+          // Tooltip description
+          let titleTooltip = `${ch.title}\nStatus: ${ch.status}\nConfidence: ${ch.confidence} Stars`;
+          if (chMetrics.isUntested) {
+            titleTooltip += `\nScore: ${Math.round(chMetrics.score)}% (Untested badge)`;
+          } else {
+            titleTooltip += `\nScore: ${Math.round(chMetrics.score)}% (Accuracy: ${chMetrics.weightedTestAccuracy}%)`;
+          }
+          if (chMetrics.decayPoints > 0) {
+            titleTooltip += `\nDecay penalty: -${chMetrics.decayPoints} pts (${chMetrics.daysSinceLastActivity} days inactive)`;
+          }
+          tile.title = titleTooltip;
+          
+          // Dotted badge indicating untested soft scores on studied materials
+          if (chMetrics.isUntested && ch.status !== "Not Started") {
+            const badgeDot = document.createElement("div");
+            badgeDot.className = "tile-badge";
+            tile.appendChild(badgeDot);
+          }
+          
+          // Badge indicating revision due/overdue
+          if (ch.nextRevisionDueDate && ch.status !== "Not Started") {
+            const todayStr = getLocalDateString();
+            if (ch.nextRevisionDueDate < todayStr) {
+              const overdueDot = document.createElement("div");
+              overdueDot.className = "tile-overdue-badge";
+              tile.appendChild(overdueDot);
+            } else if (ch.nextRevisionDueDate === todayStr) {
+              const dueDot = document.createElement("div");
+              dueDot.className = "tile-due-badge";
+              tile.appendChild(dueDot);
+            }
+          }
+          
+          grid.appendChild(tile);
+        });
+        
+        section.appendChild(grid);
+        heatmapsContainer.appendChild(section);
+      }
+    }
 
-    // Delete tracked chapter
-    function deleteChapter(id) {
-      const ch = STATE.chapters.find(c => c.id === id);
-      if (!ch) return;
+    // CHAPTER DETAILED LOG MODAL CONTROLLERS
+    let currentModalPaperId = null;
+    let currentModalChapterId = null;
+    let currentModalData = null; // Memory changes clone
 
-      showModal({
-        title: "Delete Chapter",
-        body: `Are you sure you want to delete <strong>${ch.name}</strong>? This will remove all revision schedules and logs permanently.`,
-        actionText: "Delete",
-        actionClass: "danger",
-        onConfirm: () => {
-          STATE.chapters = STATE.chapters.filter(c => c.id !== id);
-          saveState(true);
-          renderUI();
-          hideModal();
+    function openChapterModal(paperId, chapterId) {
+      currentModalPaperId = paperId;
+      currentModalChapterId = chapterId;
+      
+      const chapter = state.papers[paperId].chapters.find(c => c.id === chapterId);
+      if (!chapter) return;
+      
+      currentModalData = JSON.parse(JSON.stringify(chapter)); // deep clone
+      
+      document.getElementById("modal-chapter-paper-code").textContent = state.papers[paperId].title;
+      document.getElementById("modal-chapter-title").textContent = chapter.title;
+      
+      // Update Inputs
+      setModalStatusUI(currentModalData.status);
+      setModalConfidenceUI(currentModalData.confidence);
+      
+      document.getElementById("modal-chapter-note").value = currentModalData.note || "";
+      updateModalNoteLength(currentModalData.note || "");
+      
+      // Populate study date
+      const dateInput = document.getElementById("modal-chapter-studied-date");
+      if (currentModalData.status === "Not Started") {
+        dateInput.value = "";
+        dateInput.disabled = true;
+      } else {
+        dateInput.disabled = false;
+        dateInput.value = currentModalData.lastStudiedDate || "";
+      }
+      
+      // Clear attempt inputs
+      document.getElementById("test-input-attempted").value = "";
+      document.getElementById("test-input-correct").value = "";
+      document.getElementById("test-input-date").value = new Date().toISOString().split('T')[0];
+      
+      updateModalScoresUI();
+      document.getElementById("modal-chapter").style.display = "flex";
+    }
+
+    function closeChapterModal() {
+      document.getElementById("modal-chapter").style.display = "none";
+      currentModalPaperId = null;
+      currentModalChapterId = null;
+      currentModalData = null;
+    }
+
+    function setModalStatus(statusVal) {
+      currentModalData.status = statusVal;
+      
+      const dateInput = document.getElementById("modal-chapter-studied-date");
+      if (statusVal === "Not Started") {
+        currentModalData.lastStudiedDate = null;
+        dateInput.value = "";
+        dateInput.disabled = true;
+      } else {
+        dateInput.disabled = false;
+        if (!currentModalData.lastStudiedDate) {
+          currentModalData.lastStudiedDate = getLocalDateString();
+        }
+        dateInput.value = currentModalData.lastStudiedDate;
+      }
+      
+      setModalStatusUI(statusVal);
+      updateModalScoresUI();
+    }
+
+    function setModalStatusUI(statusVal) {
+      document.querySelectorAll(".status-btn").forEach(btn => {
+        btn.classList.remove("selected");
+      });
+      if (statusVal === "Not Started") document.getElementById("status-not-started").classList.add("selected");
+      else if (statusVal === "Studied Once") document.getElementById("status-studied-once").classList.add("selected");
+      else if (statusVal === "Revised 1x") document.getElementById("status-revised-1").classList.add("selected");
+      else if (statusVal === "Revised 2x+") document.getElementById("status-revised-2").classList.add("selected");
+    }
+
+    function setModalConfidence(stars) {
+      currentModalData.confidence = stars;
+      setModalConfidenceUI(stars);
+      updateModalScoresUI();
+    }
+
+    function setModalConfidenceUI(stars) {
+      const starsContainer = document.getElementById("modal-stars-container");
+      const starSpans = starsContainer.querySelectorAll(".star");
+      starSpans.forEach((span, idx) => {
+        if (idx < stars) {
+          span.classList.add("filled");
+        } else {
+          span.classList.remove("filled");
         }
       });
     }
 
-    // Modals control
-    function showModal({ title, body, actionText, actionClass, onConfirm }) {
-      const overlay = document.getElementById('modal-overlay');
-      overlay.innerHTML = `
-        <div class="modal-box">
-          <div class="modal-header">${title}</div>
-          <div class="modal-body">${body}</div>
-          <div class="modal-footer">
-            <button class="modal-btn" onclick="hideModal()">Cancel</button>
-            <button class="modal-btn ${actionClass || 'primary'}" id="modal-confirm-btn">${actionText || 'Confirm'}</button>
+    function updateModalNoteLength(val) {
+      document.getElementById("modal-note-char-count").textContent = `${val.length} / 200`;
+    }
+
+    function updateModalScoresUI() {
+      const metrics = calculateChapterScore(currentModalData);
+      
+      const badge = document.getElementById("modal-chapter-score-badge");
+      badge.textContent = `Score: ${Math.round(metrics.score)}`;
+      
+      // Reset color
+      badge.style.backgroundColor = `var(--${getZone(metrics.score)}-bg)`;
+      badge.style.color = `var(--${getZone(metrics.score)})`;
+      badge.style.border = `1px solid var(--${getZone(metrics.score)})`;
+      
+      // Untested Badge
+      const untestedBadge = document.getElementById("modal-chapter-untested-badge");
+      untestedBadge.style.display = metrics.isUntested ? "inline-flex" : "none";
+      
+      // Decay Badge
+      const decayBadge = document.getElementById("modal-chapter-decay-badge");
+      if (metrics.decayPoints > 0) {
+        decayBadge.style.display = "inline-flex";
+        decayBadge.textContent = `Decayed (-${metrics.decayPoints} pts)`;
+      } else {
+        decayBadge.style.display = "none";
+      }
+      
+      // Render attempt history list
+      renderModalHistoryList();
+    }
+
+    function addPracticeTestAttempt() {
+      const attemptedInput = document.getElementById("test-input-attempted");
+      const correctInput = document.getElementById("test-input-correct");
+      const dateInput = document.getElementById("test-input-date");
+      
+      const attempted = parseInt(attemptedInput.value);
+      const correct = parseInt(correctInput.value);
+      const date = dateInput.value;
+      
+      if (isNaN(attempted) || attempted <= 0) {
+        alert("Please enter a valid number of questions attempted (minimum 1).");
+        return;
+      }
+      
+      if (isNaN(correct) || correct < 0 || correct > attempted) {
+        alert("Correct answers cannot be negative or greater than total attempted questions.");
+        return;
+      }
+      
+      if (!date) {
+        alert("Please select a date.");
+        return;
+      }
+      
+      const newAttempt = {
+        id: "t_" + Date.now(),
+        date: date,
+        attempted: attempted,
+        correct: correct
+      };
+      
+      if (!currentModalData.tests) {
+        currentModalData.tests = [];
+      }
+      
+      currentModalData.tests.push(newAttempt);
+      
+      // Reset inputs
+      attemptedInput.value = "";
+      correctInput.value = "";
+      
+      updateModalScoresUI();
+    }
+
+    function deletePracticeTestAttempt(attemptId) {
+      if (!currentModalData.tests) return;
+      currentModalData.tests = currentModalData.tests.filter(t => t.id !== attemptId);
+      updateModalScoresUI();
+    }
+
+    function renderModalHistoryList() {
+      const historyList = document.getElementById("modal-test-history-list");
+      historyList.innerHTML = "";
+      
+      const tests = currentModalData.tests || [];
+      if (tests.length === 0) {
+        historyList.innerHTML = `<div style="text-align:center; padding: 0.5rem; font-size: 0.75rem; color:var(--text-muted);">No attempts logged yet.</div>`;
+        return;
+      }
+      
+      // Sort oldest to newest for trend comparison safely
+      const sorted = [...tests].sort((a, b) => parseLocalDate(a.date) - parseLocalDate(b.date));
+      
+      // Generate elements in reverse chronological order for screen display (newest at top)
+      const renderList = [...sorted].reverse();
+      
+      renderList.forEach(test => {
+        const acc = test.attempted > 0 ? (test.correct / test.attempted) * 100 : 0;
+        
+        // Find immediate previous index in the oldest-to-newest sorted list
+        const origIdx = sorted.findIndex(t => t.id === test.id);
+        let arrow = "";
+        let arrowColor = "var(--text-muted)";
+        
+        if (origIdx > 0) {
+          const prevTest = sorted[origIdx - 1];
+          const prevAcc = prevTest.attempted > 0 ? (prevTest.correct / prevTest.attempted) * 100 : 0;
+          if (acc > prevAcc) {
+            arrow = "↑";
+            arrowColor = "var(--green)";
+          } else if (acc < prevAcc) {
+            arrow = "↓";
+            arrowColor = "var(--red)";
+          } else {
+            arrow = "→";
+            arrowColor = "var(--text-muted)";
+          }
+        }
+        
+        const row = document.createElement("div");
+        row.className = "test-history-item";
+        row.innerHTML = `
+          <div>
+            <span style="font-weight:600;">${parseLocalDate(test.date).toLocaleDateString("en-US", {month:"short", day:"numeric", timeZone:"UTC"})}</span>: 
+            ${test.correct}/${test.attempted} Correct (${Math.round(acc)}%)
+            <span class="trend-arrow" style="color: ${arrowColor};">${arrow}</span>
           </div>
-        </div>
-      `;
-      overlay.classList.add('active');
-      document.getElementById('modal-confirm-btn').onclick = onConfirm;
-    }
-
-    function hideModal() {
-      const overlay = document.getElementById('modal-overlay');
-      overlay.classList.remove('active');
-    }
-
-    // Search and filters listener
-    document.getElementById('chap-search').addEventListener('input', renderChaptersList);
-    document.getElementById('chap-filter-paper').addEventListener('change', renderChaptersList);
-
-    // Tab Navigation
-    document.querySelectorAll('.tab-item').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        
-        tab.classList.add('active');
-        const contentId = tab.dataset.tab;
-        document.getElementById(contentId).classList.add('active');
-
-        // Apply decay check when switching tabs
-        applyMemoryDecay();
-        renderUI();
+          <button class="delete-attempt-btn" onclick="deletePracticeTestAttempt('${test.id}')">&times;</button>
+        `;
+        historyList.appendChild(row);
       });
-    });
-
-    // Theme toggler
-    document.getElementById('theme-toggle').addEventListener('click', () => {
-      const currentTheme = document.body.getAttribute('data-theme');
-      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-      document.body.setAttribute('data-theme', newTheme);
-      STATE.darkMode = newTheme === 'dark';
-      
-      document.getElementById('sun-icon').style.display = newTheme === 'light' ? 'none' : 'block';
-      document.getElementById('moon-icon').style.display = newTheme === 'light' ? 'block' : 'none';
-
-      saveState(false);
-    });
-
-    // Close Decay Banner
-    document.getElementById('decay-close-btn').addEventListener('click', () => {
-      document.getElementById('decay-banner').style.display = 'none';
-    });
-
-    // ==================== RENDERING ENGINE ====================
-    function renderUI() {
-      renderTodayList();
-      renderChaptersList();
-      renderSettingsStats();
     }
 
-    // 1. TODAY LIST
-    function renderTodayList() {
-      const container = document.getElementById('today-tasks-container');
-      const badge = document.getElementById('today-task-badge');
+    function saveChapterChanges() {
+      // Sync text note
+      currentModalData.note = document.getElementById("modal-chapter-note").value.slice(0, 200);
+      
+      // Update status timestamp
+      currentModalData.lastStatusUpdateDate = new Date().toISOString();
+      
+      // Auto bootstrap study date and schedule if status is not Not Started and date is missing
+      if (currentModalData.status !== "Not Started" && !currentModalData.lastStudiedDate) {
+        currentModalData.lastStudiedDate = getLocalDateString();
+        recalculateSyllabusSchedule(currentModalData);
+      }
+      
+      // Find original chapter index and overwrite
+      const paper = state.papers[currentModalPaperId];
+      const origChIdx = paper.chapters.findIndex(c => c.id === currentModalChapterId);
+      
+      if (origChIdx !== -1) {
+        paper.chapters[origChIdx] = currentModalData;
+      }
+      
+      saveState();
+      renderTodayRevisions();
+      renderDashboard();
+      closeChapterModal();
+    }
+
+    // SYLLABUS SETTINGS MANAGER
+    function renderSettingsChaptersList() {
+      const paperId = document.getElementById("settings-paper-select").value;
+      const container = document.getElementById("settings-chapters-list");
+      container.innerHTML = "";
+      
+      const paper = state.papers[paperId];
+      if (!paper) return;
+      
+      paper.chapters.forEach((ch, idx) => {
+        const row = document.createElement("div");
+        row.className = "settings-chapter-row";
+        
+        const isVisible = ch.visible !== false;
+        
+        row.innerHTML = `
+          <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700; width: 24px; text-align: center;">${idx + 1}</span>
+          <input type="text" value="${ch.title}" onchange="renameChapter('${paperId}', '${ch.id}', this.value)" />
+          <button class="btn btn-secondary btn-icon" style="padding:0.25rem;" title="${isVisible ? 'Hide Chapter' : 'Show Chapter'}" onclick="toggleChapterVisibility('${paperId}', '${ch.id}')">
+            ${isVisible 
+              ? `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>` 
+              : `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`
+            }
+          </button>
+          <button class="btn btn-danger btn-icon" style="padding:0.25rem; background-color: var(--red-bg); color: var(--red);" title="Delete Chapter" onclick="deleteChapterFromSyllabus('${paperId}', '${ch.id}')">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+          </button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function renameChapter(paperId, chapterId, newTitle) {
+      const cleaned = newTitle.trim();
+      if (!cleaned) return;
+      
+      const chapter = state.papers[paperId].chapters.find(c => c.id === chapterId);
+      if (chapter) {
+        chapter.title = cleaned;
+        saveState();
+      }
+    }
+
+    // Toggle chapter visibility
+    function toggleChapterVisibility(paperId, chapterId) {
+      const chapter = state.papers[paperId].chapters.find(c => c.id === chapterId);
+      if (chapter) {
+        chapter.visible = (chapter.visible === false) ? true : false;
+        saveState();
+        renderSettingsChaptersList();
+      }
+    }
+
+    function deleteChapterFromSyllabus(paperId, chapterId) {
+      const ch = state.papers[paperId].chapters.find(c => c.id === chapterId);
+      if (!ch) return;
+      
+      if (confirm(`Are you sure you want to delete the chapter "${ch.title}"? All logged attempts will be lost.`)) {
+        state.papers[paperId].chapters = state.papers[paperId].chapters.filter(c => c.id !== chapterId);
+        saveState();
+        renderSettingsChaptersList();
+      }
+    }
+
+    function addNewChapterToSelectedPaper() {
+      const input = document.getElementById("new-chapter-input");
+      const title = input.value.trim();
+      if (!title) return;
+      
+      const paperId = document.getElementById("settings-paper-select").value;
+      const newCh = {
+        id: "c_" + Date.now(),
+        title: title,
+        status: "Not Started",
+        confidence: 1,
+        note: "",
+        tests: [],
+        lastStatusUpdateDate: new Date().toISOString(),
+        visible: true
+      };
+      
+      state.papers[paperId].chapters.push(newCh);
+      input.value = "";
+      saveState();
+      renderSettingsChaptersList();
+      showToast("Chapter Added");
+    }
+
+    function updateExamDate(dateVal) {
+      state.examDate = dateVal;
+      saveState();
+    }
+
+    // THEME CONTROLLERS
+    function toggleAppTheme() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      setThemeMode(!isDark);
+      state.darkMode = !isDark;
+      saveState();
+    }
+
+    function setThemeMode(isDark) {
+      const btn = document.getElementById("theme-btn");
+      if (isDark) {
+        document.documentElement.setAttribute("data-theme", "dark");
+        if (btn) btn.textContent = "Dark Theme";
+      } else {
+        document.documentElement.setAttribute("data-theme", "light");
+        if (btn) btn.textContent = "Light Theme";
+      }
+    }
+
+    // BACKUP AND RESTORE UTILS
+    function triggerExportJSON() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+      const dlAnchorElem = document.createElement('a');
+      const date = new Date().toISOString().split('T')[0].replace(/-/g, '_');
+      
+      dlAnchorElem.setAttribute("href", dataStr);
+      dlAnchorElem.setAttribute("download", `ca_foundation_backup_${date}.json`);
+      dlAnchorElem.click();
+      showToast("Export Complete");
+    }
+
+    let tempImportState = null;
+    
+    function handleImportJSONSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          
+          // Basic check for structural validity
+          if (!parsed || !parsed.papers || typeof parsed.papers !== 'object') {
+            alert("Invalid backup file. Could not find syllabus content.");
+            return;
+          }
+          
+          // Count total chapters & test attempts
+          let totalChapters = 0;
+          let hiddenChapters = 0;
+          let totalTests = 0;
+          
+          for (const pId in parsed.papers) {
+            if (parsed.papers[pId].chapters) {
+              parsed.papers[pId].chapters.forEach(c => {
+                totalChapters++;
+                if (c.visible === false) hiddenChapters++;
+                if (c.tests) totalTests += c.tests.length;
+              });
+            }
+          }
+          
+          tempImportState = parsed;
+          
+          // Render import modal confirmation details
+          const previewContent = document.getElementById("import-preview-content");
+          previewContent.innerHTML = `
+            <strong>Chapters:</strong> ${totalChapters} (${hiddenChapters} hidden)<br>
+            <strong>Test Attempts:</strong> ${totalTests}<br>
+            <strong>Target Exam Date:</strong> ${parsed.examDate || "Not Set"}<br>
+            <strong>Preferences:</strong> ${parsed.darkMode ? "Dark Theme" : "Light Theme"}<br><br>
+            <span style="color: var(--red); font-weight:600;">Warning:</span> Proceeding will replace your current study status and logs.
+          `;
+          
+          document.getElementById("modal-import").style.display = "flex";
+        } catch (err) {
+          alert("Error parsing file. Ensure it is a valid JSON export.");
+        }
+      };
+      reader.readAsText(file);
+      // reset file input
+      event.target.value = "";
+    }
+
+    function executeDataImport() {
+      if (tempImportState) {
+        state = tempImportState;
+        saveStateSilently();
+        // Upgrade database and calculate scheduling boundaries
+        migrateStateForScheduler();
+        applyOverdueDecay();
+        // Refresh views
+        setThemeMode(state.darkMode !== false);
+        renderTodayRevisions();
+        renderDashboard();
+        showToast("Import Successful ✓");
+      }
+      closeImportModal();
+    }
+
+    function closeImportModal() {
+      document.getElementById("modal-import").style.display = "none";
+      tempImportState = null;
+    }
+
+    // SYSTEM RESET DOUBLE CONFIRMATION HANDLERS
+    function openResetModal1() {
+      document.getElementById("modal-reset-1").style.display = "flex";
+    }
+
+    function closeResetModal1() {
+      document.getElementById("modal-reset-1").style.display = "none";
+    }
+
+    function goToResetStep2() {
+      closeResetModal1();
+      document.getElementById("reset-confirm-input").value = "";
+      document.getElementById("modal-reset-2").style.display = "flex";
+    }
+
+    // DECAY TEST TOOL HANDLERS
+    let settingsTitleClickCount = 0;
+    function handleSettingsTitleClick() {
+      settingsTitleClickCount++;
+      if (settingsTitleClickCount >= 5) {
+        document.getElementById("decay-test-card").style.display = "block";
+        showToast("Decay Test Tool Enabled ⚙");
+        populateDecayTestPapers();
+      }
+    }
+
+    function populateDecayTestPapers() {
+      const select = document.getElementById("decay-test-paper-select");
+      if (!select) return;
+      select.innerHTML = "";
+      for (const pId in state.papers) {
+        const option = document.createElement("option");
+        option.value = pId;
+        option.textContent = state.papers[pId].title;
+        select.appendChild(option);
+      }
+      populateDecayTestChapters();
+    }
+
+    function populateDecayTestChapters() {
+      const paperId = document.getElementById("decay-test-paper-select").value;
+      const select = document.getElementById("decay-test-chapter-select");
+      if (!select) return;
+      select.innerHTML = "";
+      
+      const paper = state.papers[paperId];
+      if (!paper) return;
+      
+      paper.chapters.forEach(ch => {
+        const option = document.createElement("option");
+        option.value = ch.id;
+        option.textContent = ch.title;
+        select.appendChild(option);
+      });
+    }
+
+    function applyDecayTestDate() {
+      const paperId = document.getElementById("decay-test-paper-select").value;
+      const chapterId = document.getElementById("decay-test-chapter-select").value;
+      const dateVal = document.getElementById("decay-test-date").value;
+      
+      if (!dateVal) {
+        alert("Please select a date.");
+        return;
+      }
+      
+      const paper = state.papers[paperId];
+      if (!paper) return;
+      
+      const chapter = paper.chapters.find(c => c.id === chapterId);
+      if (!chapter) return;
+      
+      // Force status update date and test attempt dates to sync
+      const isoDate = new Date(dateVal + "T00:00:00").toISOString();
+      chapter.lastStatusUpdateDate = isoDate;
+      
+      // If studied, update lastStudiedDate and nextRevisionDueDate to simulate decay
+      if (chapter.status !== "Not Started") {
+        chapter.lastStudiedDate = dateVal;
+        chapter.nextRevisionDueDate = addDays(dateVal, 1);
+      }
+      
+      if (chapter.tests) {
+        chapter.tests.forEach(test => {
+          test.date = dateVal;
+        });
+      }
+      
+      saveState();
+      applyOverdueDecay();
+      renderTodayRevisions();
+      renderDashboard();
+      showToast("Activity & study dates updated!");
+    }
+
+    // Recalculates first schedule after studying or modifying the study date picker
+    function recalculateSyllabusSchedule(chapter) {
+      if (!chapter.lastStudiedDate || chapter.status === "Not Started") {
+        chapter.revisionStage = 0;
+        chapter.nextRevisionDueDate = null;
+        chapter.lastDifficultyRating = null;
+        chapter.consecutiveEasy = 0;
+        return;
+      }
+      chapter.revisionStage = 1;
+      chapter.nextRevisionDueDate = addDays(chapter.lastStudiedDate, 1);
+      chapter.lastDifficultyRating = null;
+      chapter.consecutiveEasy = 0;
+    }
+
+    // Handles modal Study Date change
+    function handleModalDateChange(selectedDate) {
       const todayStr = getLocalDateString();
+      if (selectedDate > todayStr) {
+        alert("Study date cannot be in the future.");
+        document.getElementById("modal-chapter-studied-date").value = todayStr;
+        currentModalData.lastStudiedDate = todayStr;
+      } else {
+        currentModalData.lastStudiedDate = selectedDate;
+      }
       
-      // Filter due chapters: dueDate <= todayStr
-      const dueChapters = STATE.chapters.filter(ch => ch.dueDate <= todayStr);
+      recalculateSyllabusSchedule(currentModalData);
+      showToast("Schedule recalculated.");
+      updateModalScoresUI();
+    }
 
-      // Sort: Overdue chapters (dueDate < todayStr) first, then today's due, then alphabetically
+    // Check overdue revisions beyond 7 days and degrade stage level
+    function applyOverdueDecay() {
+      const todayStr = getLocalDateString();
+      let decayedCount = 0;
+      
+      for (const pId in state.papers) {
+        state.papers[pId].chapters.forEach(ch => {
+          if (ch.nextRevisionDueDate && ch.status !== "Not Started" && ch.visible !== false) {
+            const daysOverdue = getDaysBetween(ch.nextRevisionDueDate, todayStr);
+            if (daysOverdue > 7) {
+              const oldStage = ch.revisionStage || 1;
+              ch.revisionStage = Math.max(1, oldStage - 1);
+              ch.nextRevisionDueDate = todayStr; // reset due date to today
+              ch.consecutiveEasy = 0;
+              ch.lastDifficultyRating = "Decayed";
+              ch.lastStatusUpdateDate = new Date().toISOString(); // resets score decay countdown
+              decayedCount++;
+            }
+          }
+        });
+      }
+      
+      if (decayedCount > 0) {
+        saveStateSilently();
+        showToast(`${decayedCount} chapter${decayedCount > 1 ? 's' : ''} degraded one stage due to delay.`);
+      }
+    }
+
+    // Rate difficulty and schedule next interval
+    function rateRevision(paperId, chapterId, rating) {
+      const paper = state.papers[paperId];
+      if (!paper) return;
+      
+      const ch = paper.chapters.find(c => c.id === chapterId);
+      if (!ch) return;
+      
+      const todayStr = getLocalDateString();
+      const currentStage = ch.revisionStage || 1;
+      let newStage = currentStage;
+      let newConsecutiveEasy = ch.consecutiveEasy || 0;
+      
+      if (rating === 'Hard') {
+        newConsecutiveEasy = 0;
+      } else if (rating === 'OK') {
+        newStage = Math.min(5, currentStage + 1);
+        newConsecutiveEasy = 0;
+      } else if (rating === 'Easy') {
+        newConsecutiveEasy += 1;
+        if (newConsecutiveEasy === 2) {
+          newStage = Math.min(5, currentStage + 2);
+          newConsecutiveEasy = 0;
+        } else {
+          newStage = Math.min(5, currentStage + 1);
+        }
+      }
+      
+      const stageIntervals = { 1: 1, 2: 3, 3: 7, 4: 21, 5: 30 };
+      const interval = stageIntervals[newStage];
+      const newDueDate = addDays(todayStr, interval);
+      
+      ch.revisionStage = newStage;
+      ch.nextRevisionDueDate = newDueDate;
+      ch.consecutiveEasy = newConsecutiveEasy;
+      ch.lastDifficultyRating = rating;
+      
+      // Update study status logic
+      if (ch.status === "Studied Once") {
+        ch.status = "Revised 1x";
+      } else if (ch.status === "Revised 1x") {
+        ch.status = "Revised 2x+";
+      }
+      
+      // Reset decay countdown by updating activity date
+      ch.lastStatusUpdateDate = new Date().toISOString();
+      
+      saveState(true);
+      renderTodayRevisions();
+      renderDashboard();
+    }
+
+    // Render Today's Revisions List View
+    function renderTodayRevisions() {
+      const container = document.getElementById("today-revisions-list");
+      const badge = document.getElementById("today-revisions-count-badge");
+      if (!container) return;
+
+      const todayStr = getLocalDateString();
+      const dueChapters = [];
+
+      for (const pId in state.papers) {
+        const paper = state.papers[pId];
+        paper.chapters.forEach(ch => {
+          if (ch.visible !== false && ch.status !== "Not Started" && ch.nextRevisionDueDate) {
+            if (ch.nextRevisionDueDate <= todayStr) {
+              dueChapters.push({
+                paperId: pId,
+                paperTitle: paper.title,
+                chapter: ch
+              });
+            }
+          }
+        });
+      }
+
+      // Sort: Overdue first, then today's due, then alphabetically
       dueChapters.sort((a, b) => {
-        if (a.dueDate < b.dueDate && b.dueDate >= todayStr) return -1;
-        if (b.dueDate < a.dueDate && a.dueDate >= todayStr) return 1;
-        
-        // both overdue, put oldest due first
-        if (a.dueDate < b.dueDate) return -1;
-        if (b.dueDate < a.dueDate) return 1;
-
-        return a.name.localeCompare(b.name);
+        const dueA = a.chapter.nextRevisionDueDate;
+        const dueB = b.chapter.nextRevisionDueDate;
+        if (dueA < dueB) return -1;
+        if (dueA > dueB) return 1;
+        return a.chapter.title.localeCompare(b.chapter.title);
       });
 
-      badge.innerText = dueChapters.length;
+      badge.textContent = dueChapters.length;
 
       if (dueChapters.length === 0) {
         container.innerHTML = `
-          <div class="empty-state">
-            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <div class="empty-state" style="padding: 3rem 1rem;">
+            <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="var(--green)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
             </svg>
-            <h3>Nothing due today</h3>
-            <p>Your revision queue is empty. Go study some new material!</p>
+            <p style="margin-top: 0.75rem; font-weight: 500;">All revisions complete! 🎉</p>
+            <p style="font-size: 0.75rem; color: var(--text-muted);">No chapters are currently due. Go study new material.</p>
           </div>
         `;
         return;
       }
 
-      let html = '';
-      dueChapters.forEach(ch => {
-        const isOverdue = ch.dueDate < todayStr;
-        const daysOverdue = getDaysBetween(ch.dueDate, todayStr);
+      let html = "";
+      dueChapters.forEach(item => {
+        const ch = item.chapter;
+        const pId = item.paperId;
+        const isOverdue = ch.nextRevisionDueDate < todayStr;
+        const daysOverdue = getDaysBetween(ch.nextRevisionDueDate, todayStr);
         
-        let statusBadgeHtml = '';
+        let dueBadgeHtml = "";
         if (isOverdue) {
-          statusBadgeHtml = `<span class="status-badge overdue">Overdue by ${daysOverdue}d</span>`;
+          dueBadgeHtml = `<span class="badge" style="background-color: var(--red-bg); color: var(--red); border: 1px solid var(--red);">Overdue by ${daysOverdue}d</span>`;
         } else {
-          statusBadgeHtml = `<span class="status-badge due">Due Today</span>`;
+          dueBadgeHtml = `<span class="badge" style="background-color: var(--green-bg); color: var(--green); border: 1px solid var(--green);">Due Today</span>`;
         }
 
+        const stageLabel = STAGE_LABELS[ch.revisionStage || 1];
+        const paperShortName = item.paperTitle.replace(/Paper \d\s*[\-\–]\s*/, '');
+        
         html += `
-          <div class="card ${isOverdue ? 'overdue' : ''}">
-            <div class="card-header-row">
-              <span class="paper-name">${ch.paper}</span>
-              ${statusBadgeHtml}
+          <div class="card ${isOverdue ? 'overdue' : ''}" style="padding: 1.1rem; margin-bottom: 0.75rem;">
+            <div class="today-card-header">
+              <span style="font-size: 0.75rem; font-weight: 700; color: var(--accent-color); text-transform: uppercase;">${pId} – ${paperShortName}</span>
+              ${dueBadgeHtml}
             </div>
-            <h3 class="chapter-name">${ch.name}</h3>
-            <div class="meta-row">
-              <span class="level-tag level-${ch.level}">${LEVEL_LABELS[ch.level]}</span>
-              <span class="paper-name" style="text-transform: none;">Studied: ${formatDateFriendly(ch.studyDate)}</span>
+            <h4 style="font-size: 0.95rem; margin-bottom: 0.25rem;">${ch.title}</h4>
+            <div class="today-card-meta">
+              <span class="badge badge-untested" style="font-size: 0.65rem;">${stageLabel}</span>
+              <span style="font-size: 0.7rem; color: var(--text-muted);">Studied: ${ch.lastStudiedDate}</span>
             </div>
-            
-            <div class="action-group">
-              <button class="action-btn btn-easy" onclick="completeRevision('${ch.id}', 'Easy')">
-                <span class="label">Easy</span>
-                <span class="subtext">+2 Levels?</span>
+            <div class="revision-action-group">
+              <button class="rev-btn btn-easy" onclick="rateRevision('${pId}', '${ch.id}', 'Easy')">
+                <span class="lbl">Easy</span>
+                <span class="sub">+2 Levels?</span>
               </button>
-              <button class="action-btn btn-ok" onclick="completeRevision('${ch.id}', 'OK')">
-                <span class="label">OK</span>
-                <span class="subtext">Advance</span>
+              <button class="rev-btn btn-ok" onclick="rateRevision('${pId}', '${ch.id}', 'OK')">
+                <span class="lbl">OK</span>
+                <span class="sub">Advance</span>
               </button>
-              <button class="action-btn btn-hard" onclick="completeRevision('${ch.id}', 'Hard')">
-                <span class="label">Hard</span>
-                <span class="subtext">Repeat</span>
+              <button class="rev-btn btn-hard" onclick="rateRevision('${pId}', '${ch.id}', 'Hard')">
+                <span class="lbl">Hard</span>
+                <span class="sub">Repeat</span>
               </button>
             </div>
           </div>
@@ -1637,320 +2766,51 @@
       container.innerHTML = html;
     }
 
-    // 2. CHAPTERS INVENTORY LIST
-    function renderChaptersList() {
-      const container = document.getElementById('db-chapters-list');
-      const searchQuery = document.getElementById('chap-search').value.toLowerCase().trim();
-      const paperFilter = document.getElementById('chap-filter-paper').value;
-      const todayStr = getLocalDateString();
-
-      let filtered = STATE.chapters.filter(ch => {
-        const matchesSearch = ch.name.toLowerCase().includes(searchQuery);
-        const matchesPaper = paperFilter === 'ALL' || ch.paper === paperFilter;
-        return matchesSearch && matchesPaper;
-      });
-
-      // Sort alphabetically by chapter name
-      filtered.sort((a, b) => a.name.localeCompare(b.name));
-
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state" style="padding: 30px 10px;">
-            <p>No chapters matching the search criteria.</p>
-          </div>
-        `;
-        return;
-      }
-
-      let html = '';
-      filtered.forEach(ch => {
-        const daysOverdue = getDaysBetween(ch.dueDate, todayStr);
-        let dueText = '';
-        let dueClass = '';
-
-        if (daysOverdue > 0) {
-          dueText = `Overdue by ${daysOverdue}d`;
-          dueClass = 'overdue';
-        } else if (daysOverdue === 0) {
-          dueText = `Due Today`;
-          dueClass = 'due';
-        } else {
-          dueText = `Due in ${Math.abs(daysOverdue)}d`;
-          dueClass = 'scheduled';
-        }
-
-        html += `
-          <div class="db-chapter-item">
-            <div class="db-info">
-              <div class="db-title" title="${ch.name}">${ch.name}</div>
-              <div class="db-sub">
-                <span class="db-paper">${ch.paper}</span>
-                <span class="level-tag level-${ch.level}" style="font-size: 9px; padding: 1px 6px;">${LEVEL_LABELS[ch.level]}</span>
-                <span class="db-due-desc ${dueClass}">${dueText}</span>
-              </div>
-            </div>
-            <div class="db-actions">
-              <button class="delete-btn" onclick="deleteChapter('${ch.id}')" title="Delete Chapter">
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-              </button>
-            </div>
-          </div>
-        `;
-      });
-
-      container.innerHTML = html;
+    function closeResetModal2() {
+      document.getElementById("modal-reset-2").style.display = "none";
     }
 
-    // 3. SETTINGS STATS
-    function renderSettingsStats() {
-      const todayStr = getLocalDateString();
-      
-      const total = STATE.chapters.length;
-      const mature = STATE.chapters.filter(ch => ch.level === 5).length;
-      const overdue = STATE.chapters.filter(ch => ch.dueDate < todayStr).length;
-      
-      let totalCompletedRevs = 0;
-      STATE.chapters.forEach(ch => {
-        if (ch.history) {
-          totalCompletedRevs += ch.history.filter(h => h.action === 'completed').length;
-        }
-      });
-
-      document.getElementById('stat-total-chapters').innerText = total;
-      document.getElementById('stat-mature-chapters').innerText = mature;
-      document.getElementById('stat-overdue-chapters').innerText = overdue;
-      document.getElementById('stat-completed-revisions').innerText = totalCompletedRevs;
-    }
-
-    // ==================== BACKUP / RESTORE / SYNC ====================
-
-    // Export Data
-    document.getElementById('export-btn').addEventListener('click', () => {
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(STATE, null, 2));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", `ca_revision_backup_${getLocalDateString()}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-      triggerSavedToast();
-    });
-
-    // Open File Input
-    document.getElementById('import-btn').addEventListener('click', () => {
-      document.getElementById('file-input').click();
-    });
-
-    // File Input change
-    document.getElementById('file-input').addEventListener('change', function(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        try {
-          const imported = JSON.parse(evt.target.result);
-          processCommandCentreImport(imported);
-        } catch (err) {
-          alert("Invalid JSON file. Please make sure the uploaded file is a valid Command Centre JSON backup.");
-        }
-        // reset input
-        e.target.value = '';
-      };
-      reader.readAsText(file);
-    });
-
-    // Merge logic for Command Centre Import
-    function processCommandCentreImport(json) {
-      if (!json) return;
-
-      // Create a flat set of all valid syllabus chapter names for exact matching
-      const allSyllabusChapters = new Set();
-      for (let paper in SYLLABUS) {
-        SYLLABUS[paper].forEach(chap => allSyllabusChapters.add(chap.trim()));
-      }
-
-      // Extract all papers & chapters
-      let importedChapters = [];
-      
-      // Normal Command Centre structure holds data in 'papers'
-      if (json.papers) {
-        for (let paperKey in json.papers) {
-          const paper = json.papers[paperKey];
-          const paperTitle = paper.title || paperKey;
-          if (paper.chapters && Array.isArray(paper.chapters)) {
-            paper.chapters.forEach(ch => {
-              importedChapters.push({
-                ...ch,
-                paperName: paperTitle
-              });
-            });
+    function confirmResetAllData() {
+      const confirmInputVal = document.getElementById("reset-confirm-input").value.trim().toUpperCase();
+      if (confirmInputVal === "RESET") {
+        // Purge
+        if (isLocalStorageAvailable) {
+          try {
+            localStorage.removeItem(STORAGE_KEY);
+          } catch (e) {
+            console.error("Failed to clear localStorage:", e);
           }
         }
-      } else if (Array.isArray(json.chapters)) {
-        // Fallback layout if flat list
-        importedChapters = json.chapters;
+        state = {
+          examDate: "2026-11-15",
+          darkMode: true,
+          papers: JSON.parse(JSON.stringify(defaultSyllabus)),
+          snapshots: []
+        };
+        saveStateSilently();
+        setThemeMode(true);
+        renderTodayRevisions();
+        renderDashboard();
+        closeResetModal2();
+        showToast("System Reset Complete ✓");
       } else {
-        alert("Unsupported JSON structure. Make sure you are uploading a Command Centre export containing 'papers' or 'chapters'.");
-        return;
+        alert("Confirmation code incorrect. Please type RESET in uppercase.");
       }
-
-      // Filter to ones that are studied: status is NOT "Not Started"
-      const studiedChapters = importedChapters.filter(ch => {
-        const status = ch.status || '';
-        return status !== "Not Started" && status !== "";
-      });
-
-      if (studiedChapters.length === 0) {
-        alert("The uploaded Command Centre file has no studied chapters (every chapter is 'Not Started'). Nothing to import.");
-        return;
-      }
-
-      // Process merge preview
-      let newChaptersCount = 0;
-      let alreadyTrackedCount = 0;
-      const mergeQueue = [];
-
-      studiedChapters.forEach(importedCh => {
-        const importedName = (importedCh.title || importedCh.name || '').trim();
-        if (!importedName) return;
-
-        // Skip if not in the official syllabus list
-        if (!allSyllabusChapters.has(importedName)) {
-          return;
-        }
-
-        // Check if name is already tracked in our scheduler (case-insensitive)
-        const isTracked = STATE.chapters.some(ourCh => ourCh.name.trim().toLowerCase() === importedName.toLowerCase());
-
-        if (isTracked) {
-          alreadyTrackedCount++;
-        } else {
-          newChaptersCount++;
-          
-          // Calculate study date (last activity date)
-          let lastActivityDate = null;
-          if (importedCh.lastStatusUpdateDate) {
-            lastActivityDate = parseLocalDate(importedCh.lastStatusUpdateDate);
-          }
-          
-          if (importedCh.tests && Array.isArray(importedCh.tests) && importedCh.tests.length > 0) {
-            importedCh.tests.forEach(t => {
-              if (t.date) {
-                const testDate = parseLocalDate(t.date);
-                if (!lastActivityDate || testDate > lastActivityDate) {
-                  lastActivityDate = testDate;
-                }
-              }
-            });
-          }
-
-          // Fallback to today if no date calculated
-          let studyDateStr = getLocalDateString();
-          if (lastActivityDate && !isNaN(lastActivityDate.getTime())) {
-            studyDateStr = getLocalDateString(lastActivityDate);
-          }
-
-          // first due date is studyDate + 1 day
-          const dueDateStr = addDays(studyDateStr, 1);
-
-          // Map paper automatically from SYLLABUS, otherwise fallback to normalized name
-          let matchedPaper = null;
-          for (let paper in SYLLABUS) {
-            if (SYLLABUS[paper].includes(importedName)) {
-              matchedPaper = paper;
-              break;
-            }
-          }
-          if (!matchedPaper) {
-            matchedPaper = normalizePaperName(importedCh.paperName || importedCh.paper || 'Paper 1 – Accounting');
-          }
-
-          mergeQueue.push({
-            id: 'chap_' + Date.now() + Math.random().toString(36).substr(2, 4),
-            name: importedName,
-            paper: matchedPaper,
-            studyDate: studyDateStr,
-            level: 1,
-            dueDate: dueDateStr,
-            consecutiveEasy: 0,
-            lastCompletedDate: null,
-            history: []
-          });
-        }
-      });
-
-      // Show Merge Modal Preview
-      showModal({
-        title: "Import Preview",
-        body: `
-          <p>We found study data in the Command Centre file:</p>
-          <div style="margin: 12px 0; padding: 12px; background: var(--bg-input); border-radius: 10px;">
-            <p style="margin-bottom: 6px;">🆕 <strong>${newChaptersCount} new chapters</strong> will be imported.</p>
-            <p>✓ <strong>${alreadyTrackedCount} chapters</strong> already tracked (skipped to protect progress).</p>
-          </div>
-          <p>Imported chapters will start at Level 1, scheduled relative to their study activity date.</p>
-        `,
-        actionText: "Import Now",
-        onConfirm: () => {
-          if (mergeQueue.length > 0) {
-            STATE.chapters = [...STATE.chapters, ...mergeQueue];
-            saveState(false);
-          }
-          applyMemoryDecay();
-          saveState(true);
-          renderUI();
-          hideModal();
-        }
-      });
     }
 
-    // Reset Database
-    document.getElementById('reset-btn').addEventListener('click', () => {
-      showModal({
-        title: "Reset Scheduler?",
-        body: `
-          <p style="color: var(--red); font-weight: 600; margin-bottom: 8px;">WARNING: THIS IS IRREVERSIBLE!</p>
-          <p style="margin-bottom: 12px;">This will wipe your entire local database, statistics, and revision history.</p>
-          <p style="margin-bottom: 8px; font-weight: 500;">Type <strong>RESET</strong> below to confirm:</p>
-          <input type="text" class="input-field" id="reset-confirm-input" placeholder="Type RESET here" style="border-color: var(--red);">
-        `,
-        actionText: "Wipe Database",
-        actionClass: "danger",
-        onConfirm: () => {
-          const val = document.getElementById('reset-confirm-input').value.trim();
-          if (val === 'RESET') {
-            STATE.chapters = [];
-            saveState(true);
-            renderUI();
-            hideModal();
-          } else {
-            alert("Confirmation text mismatch. Reset cancelled.");
-          }
-        }
-      });
-    });
+    // ON APP INIT
+    function initializeApp() {
+      loadState();
+      applyOverdueDecay();
+      renderTodayRevisions();
+      startCountdown();
+    }
 
-    // ==================== APP INITIALIZATION ====================
-    window.addEventListener('DOMContentLoaded', () => {
-      // Set study date picker default to today
-      document.getElementById('manual-chap-date').value = getLocalDateString();
-      
-      initLocalStorage();
-      populateChaptersDropdown();
-      
-      // Update UI components for Theme representation
-      if (!STATE.darkMode) {
-        document.body.setAttribute('data-theme', 'light');
-        document.getElementById('sun-icon').style.display = 'none';
-        document.getElementById('moon-icon').style.display = 'block';
-      }
-
-      applyMemoryDecay();
-      renderUI();
-    });
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", initializeApp);
+    } else {
+      initializeApp();
+    }
   </script>
 </body>
 </html>
