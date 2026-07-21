@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="CA Revision Scheduler - Mobile-first offline-ready spaced repetition app.">
+  <title>CA Revision Scheduler</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* DESIGN SYSTEM & THEMES */
+    :root {
+      --bg-color: #090d16;
+      --bg-card: rgba(22, 28, 45, 0.6);
+      --bg-input: #151c2e;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-color: #f8fafc;
+      --text-muted: #94a3b8;
+      
+      --primary-color: #6366f1;
+      --primary-hover: #4f46e5;
+      
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --indigo: #6366f1;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      
+      --red-bg: rgba(239, 68, 68, 0.15);
+      --yellow-bg: rgba(245, 158, 11, 0.15);
+      --green-bg: rgba(16, 185, 129, 0.15);
+      --blue-bg: rgba(59, 130, 246, 0.15);
+      --purple-bg: rgba(168, 85, 247, 0.15);
+      
+      --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      --border-radius: 16px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f1f5f9;
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-input: #f8fafc;
+      --border-color: rgba(0, 0, 0, 0.08);
+      --text-color: #0f172a;
+      --text-muted: #64748b;
+      
+      --primary-color: #4f46e5;
+      --primary-hover: #3730a3;
+      
+      --red: #dc2626;
+      --yellow: #d97706;
+      --green: #16a34a;
+      --blue: #2563eb;
+      --indigo: #4f46e5;
+      --purple: #9333ea;
+      --pink: #db2777;
+      
+      --red-bg: rgba(220, 38, 38, 0.08);
+      --yellow-bg: rgba(217, 119, 6, 0.08);
+      --green-bg: rgba(22, 163, 74, 0.08);
+      --blue-bg: rgba(37, 99, 235, 0.08);
+      --purple-bg: rgba(147, 51, 234, 0.08);
+      
+      --shadow: 0 8px 24px rgba(149, 157, 165, 0.15);
+    }
+
+    /* GLOBAL RESET */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 84px; /* Space for bottom tab bar */
+      overflow-x: hidden;
+      transition: background-color 0.3s var(--transition);
+    }
+
+    /* CONTAINER */
+    .app-container {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOP BAR / HEADER */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 8px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand svg {
+      width: 28px;
+      height: 28px;
+      fill: var(--primary-color);
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, var(--primary-color), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .theme-toggle-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-color);
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .theme-toggle-btn:hover {
+      transform: scale(1.05);
+      border-color: var(--primary-color);
+    }
+
+    /* TAB SCREENS */
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      flex: 1;
+    }
+
+    .tab-content.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* TODAY SCREEN */
+    .screen-title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .screen-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .task-badge {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      background: var(--primary-color);
+      color: #fff;
+    }
+
+    /* CARD STYLINGS */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--border-radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: var(--transition);
+    }
+
+    .card.overdue {
+      border-color: var(--red);
+      background: linear-gradient(135deg, var(--bg-card), rgba(239, 68, 68, 0.03));
+      position: relative;
+      box-shadow: 0 4px 20px rgba(239, 68, 68, 0.08);
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .paper-name {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+    }
+
+    .chapter-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-color);
+      margin-bottom: 4px;
+      line-height: 1.4;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .level-tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .level-1 { background: var(--blue-bg); color: var(--blue); }
+    .level-2 { background: var(--indigo-bg); color: var(--primary-color); }
+    .level-3 { background: var(--purple-bg); color: var(--purple); }
+    .level-4 { background: rgba(236, 72, 153, 0.12); color: var(--pink); }
+    .level-5 { background: var(--green-bg); color: var(--green); }
+
+    .status-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-badge.overdue {
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .status-badge.due {
+      background: var(--green-bg);
+      color: var(--green);
+    }
+
+    /* ACTION BUTTONS GROUP */
+    .action-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-input);
+      color: var(--text-color);
+      transition: var(--transition);
+    }
+
+    .action-btn span.label {
+      font-size: 13px;
+    }
+
+    .action-btn span.subtext {
+      font-size: 9px;
+      font-weight: 500;
+      opacity: 0.7;
+    }
+
+    .action-btn.btn-easy:hover {
+      background: var(--green-bg);
+      color: var(--green);
+      border-color: var(--green);
+    }
+
+    .action-btn.btn-ok:hover {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border-color: var(--blue);
+    }
+
+    .action-btn.btn-hard:hover {
+      background: var(--red-bg);
+      color: var(--red);
+      border-color: var(--red);
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      text-align: center;
+    }
+
+    .empty-state svg {
+      width: 100px;
+      height: 100px;
+      stroke: var(--text-muted);
+      opacity: 0.3;
+      margin-bottom: 20px;
+    }
+
+    .empty-state h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-color);
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 250px;
+      line-height: 1.5;
+    }
+
+    /* DATABASE / ALL CHAPTERS SCREEN */
+    .search-filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .input-field {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text-color);
+      font-size: 14px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .input-field:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+    }
+
+    .select-field {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text-color);
+      font-size: 14px;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a3b8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      background-size: 16px;
+      transition: var(--transition);
+    }
+
+    .select-field:focus {
+      border-color: var(--primary-color);
+    }
+
+    .db-chapters-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .db-chapter-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .db-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .db-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-color);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 2px;
+    }
+
+    .db-sub {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .db-paper {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .db-due-desc {
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .db-due-desc.overdue { color: var(--red); }
+    .db-due-desc.due { color: var(--green); }
+    .db-due-desc.scheduled { color: var(--text-muted); }
+
+    .db-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .delete-btn {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: var(--red);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .delete-btn:hover {
+      background: var(--red);
+      color: #fff;
+    }
+
+    /* ADD MANUAL MODAL SHEET / COLLAPSIBLE */
+    .add-manual-trigger {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      color: var(--primary-color);
+      margin-bottom: 14px;
+      transition: var(--transition);
+    }
+
+    .add-manual-trigger:hover {
+      border-color: var(--primary-color);
+      background: rgba(99, 102, 241, 0.03);
+    }
+
+    .manual-add-form {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 16px;
+      border-radius: 12px;
+      animation: slideDown 0.25s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .submit-btn {
+      background: var(--primary-color);
+      border: none;
+      color: #fff;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    /* STATS GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-color);
+      margin-bottom: 2px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .settings-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin: 16px 0 10px 0;
+    }
+
+    .settings-button-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .settings-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-color);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .settings-btn:hover {
+      border-color: var(--primary-color);
+    }
+
+    .settings-btn.danger {
+      border-color: rgba(239, 68, 68, 0.2);
+    }
+
+    .settings-btn.danger:hover {
+      border-color: var(--red);
+      background: var(--red-bg);
+      color: var(--red);
+    }
+
+    .btn-desc-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .btn-desc-group svg {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .btn-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .btn-meta span.title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .btn-meta span.desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 400;
+      margin-top: 1px;
+    }
+
+    /* BOTTOM FLOATING TAB BAR */
+    .tab-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      height: 60px;
+      background: rgba(22, 28, 45, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      max-width: 568px; /* 600px body width minus padding */
+      margin: 0 auto;
+      overflow: hidden;
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 600;
+      font-size: 11px;
+      height: 100%;
+    }
+
+    .tab-item svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--text-muted);
+      stroke-width: 2;
+      transition: var(--transition);
+    }
+
+    .tab-item.active {
+      color: var(--primary-color);
+    }
+
+    .tab-item.active svg {
+      stroke: var(--primary-color);
+      transform: translateY(-2px);
+    }
+
+    /* DECAY ALARM BANNER */
+    .decay-banner {
+      display: none;
+      background: var(--red-bg);
+      border: 1px solid var(--red);
+      color: var(--text-color);
+      border-radius: var(--border-radius);
+      padding: 14px;
+      margin-bottom: 16px;
+      align-items: flex-start;
+      gap: 12px;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    .decay-banner svg {
+      width: 22px;
+      height: 22px;
+      stroke: var(--red);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .decay-banner-body {
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .decay-banner-body strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--red);
+    }
+
+    .decay-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0 4px;
+    }
+
+    /* TOAST SYSTEM */
+    .toast-container {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-100px);
+      z-index: 1000;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .toast-container.active {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast {
+      background: #10b981;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* IMPORT PREVIEW MODAL & DOUBLE CONFIRMATION MODALS */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(9, 13, 22, 0.8);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--transition);
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transform: scale(0.95);
+      transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .modal-overlay.active .modal-box {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-color);
+      letter-spacing: -0.3px;
+    }
+
+    .modal-body {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .modal-body strong {
+      color: var(--text-color);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .modal-btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border-color);
+      background: var(--bg-input);
+      color: var(--text-color);
+      transition: var(--transition);
+    }
+
+    .modal-btn.primary {
+      background: var(--primary-color);
+      border: none;
+      color: #fff;
+    }
+
+    .modal-btn.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .modal-btn.danger {
+      background: var(--red);
+      border: none;
+      color: #fff;
+    }
+
+    .modal-btn.danger:hover {
+      background: #dc2626;
+    }
+
+    /* HIDDEN ELEMENTS */
+    #file-input {
+      display: none;
+    }
+  </style>
+</head>
+<body data-theme="dark">
+
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+        </svg>
+        <h1>CA Revision</h1>
+      </div>
+      <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Theme" aria-label="Toggle Theme">
+        <!-- Sun icon -->
+        <svg id="sun-icon" style="display:none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <!-- Moon icon -->
+        <svg id="moon-icon" style="width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2;" viewBox="0 0 24 24">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <!-- Overdue Decay Banner -->
+    <div class="decay-banner" id="decay-banner">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+      </svg>
+      <div class="decay-banner-body">
+        <strong>Memory Faded!</strong>
+        <span id="decay-banner-text">Some chapters dropped a revision level because they were overdue by more than 7 days.</span>
+      </div>
+      <button class="decay-close" id="decay-close-btn">&times;</button>
+    </div>
+
+    <!-- ==================== SCREEN 1: TODAY ==================== -->
+    <main class="tab-content active" id="screen-today">
+      <div class="screen-title-bar">
+        <h2 class="screen-title">Today's Revisions</h2>
+        <span class="task-badge" id="today-task-badge">0</span>
+      </div>
+
+      <!-- Revision task list -->
+      <div id="today-tasks-container">
+        <!-- Rendered dynamically -->
+      </div>
+    </main>
+
+    <!-- ==================== SCREEN 2: ALL CHAPTERS ==================== -->
+    <main class="tab-content" id="screen-chapters">
+      <div class="screen-title-bar">
+        <h2 class="screen-title">All Chapters</h2>
+      </div>
+
+      <!-- Add Manual Chapter Trigger -->
+      <button class="add-manual-trigger" id="add-manual-toggle">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+        </svg>
+        Add Chapter Manually
+      </button>
+
+      <!-- Add Manual Chapter Form -->
+      <form class="manual-add-form" id="manual-add-form">
+        <div class="form-group">
+          <label for="manual-chap-paper">Paper</label>
+          <select class="select-field" id="manual-chap-paper">
+            <option value="Paper 1 – Accounting">Paper 1 – Accounting</option>
+            <option value="Paper 2 – Business Laws">Paper 2 – Business Laws</option>
+            <option value="Paper 3 – Quantitative Aptitude">Paper 3 – Quantitative Aptitude</option>
+            <option value="Paper 4 – Business Economics">Paper 4 – Business Economics</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="manual-chap-name-select">Chapter Name</label>
+          <select class="select-field" id="manual-chap-name-select" required>
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="manual-chap-date">Study Date</label>
+          <input type="date" class="input-field" id="manual-chap-date" required>
+        </div>
+        <button type="submit" class="submit-btn">
+          Add to Scheduler
+        </button>
+      </form>
+
+      <!-- Search and Filters -->
+      <div class="search-filter-bar">
+        <input type="text" class="input-field" id="chap-search" placeholder="Search chapters...">
+        <select class="select-field" id="chap-filter-paper">
+          <option value="ALL">All Papers</option>
+          <option value="Paper 1 – Accounting">Paper 1 – Accounting</option>
+          <option value="Paper 2 – Business Laws">Paper 2 – Business Laws</option>
+          <option value="Paper 3 – Quantitative Aptitude">Paper 3 – Quantitative Aptitude</option>
+          <option value="Paper 4 – Business Economics">Paper 4 – Business Economics</option>
+        </select>
+      </div>
+
+      <!-- Chapter Inventory database list -->
+      <div class="db-chapters-list" id="db-chapters-list">
+        <!-- Rendered dynamically -->
+      </div>
+    </main>
+
+    <!-- ==================== SCREEN 3: SETTINGS ==================== -->
+    <main class="tab-content" id="screen-settings">
+      <div class="screen-title-bar">
+        <h2 class="screen-title">Settings & Data</h2>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total-chapters">0</div>
+          <div class="stat-label">Total Tracked</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-mature-chapters">0</div>
+          <div class="stat-label">Mature (Lv. 5)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-overdue-chapters">0</div>
+          <div class="stat-label">Overdue</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-completed-revisions">0</div>
+          <div class="stat-label">Total Revs</div>
+        </div>
+      </div>
+
+      <div class="settings-group-title">Command Centre Sync</div>
+      <div class="settings-button-row">
+        <!-- Import Command Centre JSON -->
+        <button class="settings-btn" id="import-btn">
+          <div class="btn-desc-group">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+            <div class="btn-meta">
+              <span class="title">Import from Command Centre</span>
+              <span class="desc">Upload exported JSON without resetting progress</span>
+            </div>
+          </div>
+          <svg style="width:16px; height:16px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="settings-group-title">Data Backup & Safety</div>
+      <div class="settings-button-row">
+        <!-- Export Data -->
+        <button class="settings-btn" id="export-btn">
+          <div class="btn-desc-group">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+            </svg>
+            <div class="btn-meta">
+              <span class="title">Export Scheduler Data</span>
+              <span class="desc">Download backup file offline</span>
+            </div>
+          </div>
+          <svg style="width:16px; height:16px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+
+        <!-- Reset Database -->
+        <button class="settings-btn danger" id="reset-btn">
+          <div class="btn-desc-group">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+            </svg>
+            <div class="btn-meta">
+              <span class="title">Reset Scheduler</span>
+              <span class="desc">Clear database and start fresh</span>
+            </div>
+          </div>
+          <svg style="width:16px; height:16px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- Floating bottom tabs -->
+    <nav class="tab-bar">
+      <button class="tab-item active" data-tab="screen-today">
+        <svg viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+        </svg>
+        Today
+      </button>
+      <button class="tab-item" data-tab="screen-chapters">
+        <svg viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/>
+        </svg>
+        Chapters
+      </button>
+      <button class="tab-item" data-tab="screen-settings">
+        <svg viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+          <circle cx="12" cy="12" r="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Settings
+      </button>
+    </nav>
+  </div>
+
+  <!-- Saved Toast Notification -->
+  <div class="toast-container" id="toast-container">
+    <div class="toast">
+      <svg style="width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3;" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+      </svg>
+      Saved ✓
+    </div>
+  </div>
+
+  <!-- Dynamic Modal Backdrop -->
+  <div class="modal-overlay" id="modal-overlay">
+    <!-- Modal Box Content gets loaded dynamically -->
+  </div>
+
+  <!-- Hidden File Input for Import -->
+  <input type="file" id="file-input" accept=".json">
+
+  <!-- ==================== JAVASCRIPT CODE ==================== -->
+  <script>
+    // State Manager
+    let STATE = {
+      darkMode: true,
+      chapters: []
+    };
+
+    const LEVEL_INTERVALS = {
+      1: 1,
+      2: 3,
+      3: 7,
+      4: 21,
+      5: 30
+    };
+
+    const LEVEL_LABELS = {
+      1: '1st Rev (+1d)',
+      2: '2nd Rev (+3d)',
+      3: '3rd Rev (+7d)',
+      4: '4th Rev (+21d)',
+      5: 'Mature (+30d)'
+    };
+
+    const SYLLABUS = {
+      "Paper 1 – Accounting": [
+        "Theoretical Framework",
+        "Accounting Process",
+        "Bank Reconciliation Statement",
+        "Inventories",
+        "Depreciation and Amortisation",
+        "Bills of Exchange and Promissory Notes",
+        "Final Accounts of Sole Proprietors",
+        "Financial Statements of Not-for-Profit Organisations",
+        "Accounts from Incomplete Records",
+        "Partnership and LLP Accounts",
+        "Company Accounts"
+      ],
+      "Paper 2 – Business Laws": [
+        "Indian Regulatory Framework",
+        "Indian Contract Act 1872",
+        "Sale of Goods Act 1930",
+        "Indian Partnership Act 1932",
+        "LLP Act 2008",
+        "Companies Act 2013",
+        "Negotiable Instruments Act 1881"
+      ],
+      "Paper 3 – Quantitative Aptitude": [
+        "Ratio, Proportion, Indices, Logarithms",
+        "Equations",
+        "Linear Inequalities",
+        "Mathematics of Finance",
+        "Permutations and Combinations",
+        "Sequence and Series",
+        "Sets, Relations and Functions",
+        "Basics of Calculus",
+        "Number Series, Coding-Decoding, Odd Man Out",
+        "Direction Tests",
+        "Seating Arrangements",
+        "Blood Relations",
+        "Statistical Representation of Data",
+        "Central Tendency and Dispersion",
+        "Probability",
+        "Theoretical Distributions",
+        "Correlation and Regression",
+        "Index Numbers"
+      ],
+      "Paper 4 – Business Economics": [
+        "Nature and Scope of Business Economics",
+        "Theory of Demand and Supply",
+        "Theory of Production and Cost",
+        "Price Determination in Different Markets",
+        "Determination of National Income",
+        "Business Cycles",
+        "Public Finance",
+        "Money Market",
+        "International Trade",
+        "Indian Economy"
+      ]
+    };
+
+    // Date Utilities
+    function parseLocalDate(dateStr) {
+      if (!dateStr) return new Date();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+        return new Date(dateStr + 'T00:00:00');
+      }
+      const parsed = new Date(dateStr);
+      if (isNaN(parsed.getTime())) return new Date();
+      return parsed;
+    }
+
+    function getLocalDateString(date) {
+      let d;
+      if (!date) {
+        d = new Date();
+      } else if (typeof date === 'string') {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          return date;
+        }
+        d = new Date(date);
+      } else {
+        d = date;
+      }
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function addDays(dateStr, days) {
+      const date = parseLocalDate(dateStr);
+      date.setDate(date.getDate() + days);
+      return getLocalDateString(date);
+    }
+
+    // Fixed utility to calculate exact days difference without timezone drift
+    function getDaysBetween(dateStr1, dateStr2) {
+      const d1 = parseLocalDate(dateStr1);
+      const d2 = parseLocalDate(dateStr2);
+      const diffTime = d2.getTime() - d1.getTime();
+      return Math.round(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDateFriendly(dateStr) {
+      const date = parseLocalDate(dateStr);
+      const options = { month: 'short', day: 'numeric', year: 'numeric' };
+      return date.toLocaleDateString('en-US', options);
+    }
+
+    // Normalized Paper Name Logic
+    function normalizePaperName(title) {
+      if (!title) return 'Paper 1 – Accounting';
+      const upper = title.toUpperCase();
+      if (upper.includes('PAPER 1') || upper.includes('ACCOUNTING')) {
+        return 'Paper 1 – Accounting';
+      }
+      if (upper.includes('PAPER 2') || upper.includes('BUSINESS LAWS') || upper.includes('LAW')) {
+        return 'Paper 2 – Business Laws';
+      }
+      if (upper.includes('PAPER 3') || upper.includes('QUANTITATIVE') || upper.includes('APTITUDE')) {
+        return 'Paper 3 – Quantitative Aptitude';
+      }
+      if (upper.includes('PAPER 4') || upper.includes('ECONOMICS') || upper.includes('BUSINESS ECONOMICS')) {
+        return 'Paper 4 – Business Economics';
+      }
+      return title;
+    }
+
+    // Save & Sync Functions
+    function initLocalStorage() {
+      const stored = localStorage.getItem('ca_revision_scheduler');
+      if (stored) {
+        try {
+          STATE = JSON.parse(stored);
+          if (!STATE.chapters) STATE.chapters = [];
+        } catch (e) {
+          console.error("Local storage parsing error, resetting storage.", e);
+          saveState(false);
+        }
+      } else {
+        saveState(false);
+      }
+    }
+
+    function saveState(showToast = true) {
+      localStorage.setItem('ca_revision_scheduler', JSON.stringify(STATE));
+      if (showToast) {
+        triggerSavedToast();
+      }
+    }
+
+    function triggerSavedToast() {
+      const toast = document.getElementById('toast-container');
+      toast.classList.add('active');
+      setTimeout(() => {
+        toast.classList.remove('active');
+      }, 1500);
+    }
+
+    // Scheduling business logic
+    function completeRevision(chapterId, difficulty) {
+      const idx = STATE.chapters.findIndex(c => c.id === chapterId);
+      if (idx === -1) return;
+
+      const ch = STATE.chapters[idx];
+      const currentLevel = ch.level;
+      const todayStr = getLocalDateString();
+      
+      let newLevel = currentLevel;
+      let newConsecutiveEasy = ch.consecutiveEasy || 0;
+
+      if (difficulty === 'Hard') {
+        newConsecutiveEasy = 0;
+      } else if (difficulty === 'OK') {
+        newLevel = Math.min(5, currentLevel + 1);
+        newConsecutiveEasy = 0;
+      } else if (difficulty === 'Easy') {
+        newConsecutiveEasy += 1;
+        if (newConsecutiveEasy === 2) {
+          newLevel = Math.min(5, currentLevel + 2);
+          newConsecutiveEasy = 0;
+        } else {
+          newLevel = Math.min(5, currentLevel + 1);
+        }
+      }
+
+      const interval = LEVEL_INTERVALS[newLevel];
+      const newDueDate = addDays(todayStr, interval);
+
+      STATE.chapters[idx] = {
+        ...ch,
+        level: newLevel,
+        dueDate: newDueDate,
+        consecutiveEasy: newConsecutiveEasy,
+        lastCompletedDate: todayStr,
+        history: [
+          ...(ch.history || []),
+          {
+            date: todayStr,
+            action: 'completed',
+            difficulty,
+            previousLevel: currentLevel,
+            newLevel: newLevel,
+            newDueDate: newDueDate
+          }
+        ]
+      };
+
+      saveState(true);
+      renderUI();
+    }
+
+    // Overdue Memory Decay Logic
+    function applyMemoryDecay() {
+      const todayStr = getLocalDateString();
+      let decayCount = 0;
+
+      STATE.chapters = STATE.chapters.map(ch => {
+        const daysOverdue = getDaysBetween(ch.dueDate, todayStr);
+        if (daysOverdue > 7) {
+          const oldLevel = ch.level;
+          const newLevel = Math.max(1, oldLevel - 1);
+          decayCount++;
+          return {
+            ...ch,
+            level: newLevel,
+            dueDate: todayStr, // Reset due date to today so they can do it now
+            consecutiveEasy: 0,
+            history: [
+              ...(ch.history || []),
+              {
+                date: todayStr,
+                action: 'decayed',
+                previousLevel: oldLevel,
+                newLevel: newLevel,
+                newDueDate: todayStr
+              }
+            ]
+          };
+        }
+        return ch;
+      });
+
+      if (decayCount > 0) {
+        saveState(false);
+        const banner = document.getElementById('decay-banner');
+        const text = document.getElementById('decay-banner-text');
+        text.innerText = `${decayCount} chapter${decayCount > 1 ? 's' : ''} dropped a revision level because they were overdue by more than 7 days. They are now pinned to Today.`;
+        banner.style.display = 'flex';
+      }
+    }
+
+    // Populate manual chapter dropdown based on paper selection
+    function populateChaptersDropdown() {
+      const paperVal = document.getElementById('manual-chap-paper').value;
+      const chapterSelect = document.getElementById('manual-chap-name-select');
+      const chapters = SYLLABUS[paperVal] || [];
+      chapterSelect.innerHTML = chapters.map(chap => `<option value="${chap}">${chap}</option>`).join('');
+    }
+
+    document.getElementById('manual-chap-paper').addEventListener('change', populateChaptersDropdown);
+
+    // Manual add chapter form
+    document.getElementById('manual-add-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const paper = document.getElementById('manual-chap-paper').value;
+      const name = document.getElementById('manual-chap-name-select').value;
+      const studyDate = document.getElementById('manual-chap-date').value;
+
+      if (!name || !studyDate) return;
+
+      // Duplicate check (exact match against currently tracked chapters)
+      const isAlreadyTracked = STATE.chapters.some(ch => ch.name.trim().toLowerCase() === name.trim().toLowerCase());
+      if (isAlreadyTracked) {
+        alert("This chapter is already in your revision scheduler.");
+        return;
+      }
+
+      // level 1 first revision scheduled Study Date + 1 day
+      const firstDueDate = addDays(studyDate, 1);
+
+      const newChap = {
+        id: 'chap_' + Date.now() + Math.random().toString(36).substr(2, 4),
+        name,
+        paper,
+        studyDate,
+        level: 1,
+        dueDate: firstDueDate,
+        consecutiveEasy: 0,
+        lastCompletedDate: null,
+        history: []
+      };
+
+      STATE.chapters.push(newChap);
+      saveState(true);
+
+      // Reset form
+      document.getElementById('manual-chap-date').value = getLocalDateString();
+      document.getElementById('manual-add-form').style.display = 'none';
+
+      renderUI();
+    });
+
+    // Toggle manual add card
+    document.getElementById('add-manual-toggle').addEventListener('click', () => {
+      const form = document.getElementById('manual-add-form');
+      form.style.display = (form.style.display === 'flex') ? 'none' : 'flex';
+      if (form.style.display === 'flex') {
+        populateChaptersDropdown();
+      }
+    });
+
+    // Delete tracked chapter
+    function deleteChapter(id) {
+      const ch = STATE.chapters.find(c => c.id === id);
+      if (!ch) return;
+
+      showModal({
+        title: "Delete Chapter",
+        body: `Are you sure you want to delete <strong>${ch.name}</strong>? This will remove all revision schedules and logs permanently.`,
+        actionText: "Delete",
+        actionClass: "danger",
+        onConfirm: () => {
+          STATE.chapters = STATE.chapters.filter(c => c.id !== id);
+          saveState(true);
+          renderUI();
+          hideModal();
+        }
+      });
+    }
+
+    // Modals control
+    function showModal({ title, body, actionText, actionClass, onConfirm }) {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.innerHTML = `
+        <div class="modal-box">
+          <div class="modal-header">${title}</div>
+          <div class="modal-body">${body}</div>
+          <div class="modal-footer">
+            <button class="modal-btn" onclick="hideModal()">Cancel</button>
+            <button class="modal-btn ${actionClass || 'primary'}" id="modal-confirm-btn">${actionText || 'Confirm'}</button>
+          </div>
+        </div>
+      `;
+      overlay.classList.add('active');
+      document.getElementById('modal-confirm-btn').onclick = onConfirm;
+    }
+
+    function hideModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.remove('active');
+    }
+
+    // Search and filters listener
+    document.getElementById('chap-search').addEventListener('input', renderChaptersList);
+    document.getElementById('chap-filter-paper').addEventListener('change', renderChaptersList);
+
+    // Tab Navigation
+    document.querySelectorAll('.tab-item').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        
+        tab.classList.add('active');
+        const contentId = tab.dataset.tab;
+        document.getElementById(contentId).classList.add('active');
+
+        // Apply decay check when switching tabs
+        applyMemoryDecay();
+        renderUI();
+      });
+    });
+
+    // Theme toggler
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const currentTheme = document.body.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      document.body.setAttribute('data-theme', newTheme);
+      STATE.darkMode = newTheme === 'dark';
+      
+      document.getElementById('sun-icon').style.display = newTheme === 'light' ? 'none' : 'block';
+      document.getElementById('moon-icon').style.display = newTheme === 'light' ? 'block' : 'none';
+
+      saveState(false);
+    });
+
+    // Close Decay Banner
+    document.getElementById('decay-close-btn').addEventListener('click', () => {
+      document.getElementById('decay-banner').style.display = 'none';
+    });
+
+    // ==================== RENDERING ENGINE ====================
+    function renderUI() {
+      renderTodayList();
+      renderChaptersList();
+      renderSettingsStats();
+    }
+
+    // 1. TODAY LIST
+    function renderTodayList() {
+      const container = document.getElementById('today-tasks-container');
+      const badge = document.getElementById('today-task-badge');
+      const todayStr = getLocalDateString();
+      
+      // Filter due chapters: dueDate <= todayStr
+      const dueChapters = STATE.chapters.filter(ch => ch.dueDate <= todayStr);
+
+      // Sort: Overdue chapters (dueDate < todayStr) first, then today's due, then alphabetically
+      dueChapters.sort((a, b) => {
+        if (a.dueDate < b.dueDate && b.dueDate >= todayStr) return -1;
+        if (b.dueDate < a.dueDate && a.dueDate >= todayStr) return 1;
+        
+        // both overdue, put oldest due first
+        if (a.dueDate < b.dueDate) return -1;
+        if (b.dueDate < a.dueDate) return 1;
+
+        return a.name.localeCompare(b.name);
+      });
+
+      badge.innerText = dueChapters.length;
+
+      if (dueChapters.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <h3>Nothing due today</h3>
+            <p>Your revision queue is empty. Go study some new material!</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      dueChapters.forEach(ch => {
+        const isOverdue = ch.dueDate < todayStr;
+        const daysOverdue = getDaysBetween(ch.dueDate, todayStr);
+        
+        let statusBadgeHtml = '';
+        if (isOverdue) {
+          statusBadgeHtml = `<span class="status-badge overdue">Overdue by ${daysOverdue}d</span>`;
+        } else {
+          statusBadgeHtml = `<span class="status-badge due">Due Today</span>`;
+        }
+
+        html += `
+          <div class="card ${isOverdue ? 'overdue' : ''}">
+            <div class="card-header-row">
+              <span class="paper-name">${ch.paper}</span>
+              ${statusBadgeHtml}
+            </div>
+            <h3 class="chapter-name">${ch.name}</h3>
+            <div class="meta-row">
+              <span class="level-tag level-${ch.level}">${LEVEL_LABELS[ch.level]}</span>
+              <span class="paper-name" style="text-transform: none;">Studied: ${formatDateFriendly(ch.studyDate)}</span>
+            </div>
+            
+            <div class="action-group">
+              <button class="action-btn btn-easy" onclick="completeRevision('${ch.id}', 'Easy')">
+                <span class="label">Easy</span>
+                <span class="subtext">+2 Levels?</span>
+              </button>
+              <button class="action-btn btn-ok" onclick="completeRevision('${ch.id}', 'OK')">
+                <span class="label">OK</span>
+                <span class="subtext">Advance</span>
+              </button>
+              <button class="action-btn btn-hard" onclick="completeRevision('${ch.id}', 'Hard')">
+                <span class="label">Hard</span>
+                <span class="subtext">Repeat</span>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // 2. CHAPTERS INVENTORY LIST
+    function renderChaptersList() {
+      const container = document.getElementById('db-chapters-list');
+      const searchQuery = document.getElementById('chap-search').value.toLowerCase().trim();
+      const paperFilter = document.getElementById('chap-filter-paper').value;
+      const todayStr = getLocalDateString();
+
+      let filtered = STATE.chapters.filter(ch => {
+        const matchesSearch = ch.name.toLowerCase().includes(searchQuery);
+        const matchesPaper = paperFilter === 'ALL' || ch.paper === paperFilter;
+        return matchesSearch && matchesPaper;
+      });
+
+      // Sort alphabetically by chapter name
+      filtered.sort((a, b) => a.name.localeCompare(b.name));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state" style="padding: 30px 10px;">
+            <p>No chapters matching the search criteria.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+      filtered.forEach(ch => {
+        const daysOverdue = getDaysBetween(ch.dueDate, todayStr);
+        let dueText = '';
+        let dueClass = '';
+
+        if (daysOverdue > 0) {
+          dueText = `Overdue by ${daysOverdue}d`;
+          dueClass = 'overdue';
+        } else if (daysOverdue === 0) {
+          dueText = `Due Today`;
+          dueClass = 'due';
+        } else {
+          dueText = `Due in ${Math.abs(daysOverdue)}d`;
+          dueClass = 'scheduled';
+        }
+
+        html += `
+          <div class="db-chapter-item">
+            <div class="db-info">
+              <div class="db-title" title="${ch.name}">${ch.name}</div>
+              <div class="db-sub">
+                <span class="db-paper">${ch.paper}</span>
+                <span class="level-tag level-${ch.level}" style="font-size: 9px; padding: 1px 6px;">${LEVEL_LABELS[ch.level]}</span>
+                <span class="db-due-desc ${dueClass}">${dueText}</span>
+              </div>
+            </div>
+            <div class="db-actions">
+              <button class="delete-btn" onclick="deleteChapter('${ch.id}')" title="Delete Chapter">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    // 3. SETTINGS STATS
+    function renderSettingsStats() {
+      const todayStr = getLocalDateString();
+      
+      const total = STATE.chapters.length;
+      const mature = STATE.chapters.filter(ch => ch.level === 5).length;
+      const overdue = STATE.chapters.filter(ch => ch.dueDate < todayStr).length;
+      
+      let totalCompletedRevs = 0;
+      STATE.chapters.forEach(ch => {
+        if (ch.history) {
+          totalCompletedRevs += ch.history.filter(h => h.action === 'completed').length;
+        }
+      });
+
+      document.getElementById('stat-total-chapters').innerText = total;
+      document.getElementById('stat-mature-chapters').innerText = mature;
+      document.getElementById('stat-overdue-chapters').innerText = overdue;
+      document.getElementById('stat-completed-revisions').innerText = totalCompletedRevs;
+    }
+
+    // ==================== BACKUP / RESTORE / SYNC ====================
+
+    // Export Data
+    document.getElementById('export-btn').addEventListener('click', () => {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(STATE, null, 2));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", `ca_revision_backup_${getLocalDateString()}.json`);
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+      triggerSavedToast();
+    });
+
+    // Open File Input
+    document.getElementById('import-btn').addEventListener('click', () => {
+      document.getElementById('file-input').click();
+    });
+
+    // File Input change
+    document.getElementById('file-input').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const imported = JSON.parse(evt.target.result);
+          processCommandCentreImport(imported);
+        } catch (err) {
+          alert("Invalid JSON file. Please make sure the uploaded file is a valid Command Centre JSON backup.");
+        }
+        // reset input
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    // Merge logic for Command Centre Import
+    function processCommandCentreImport(json) {
+      if (!json) return;
+
+      // Create a flat set of all valid syllabus chapter names for exact matching
+      const allSyllabusChapters = new Set();
+      for (let paper in SYLLABUS) {
+        SYLLABUS[paper].forEach(chap => allSyllabusChapters.add(chap.trim()));
+      }
+
+      // Extract all papers & chapters
+      let importedChapters = [];
+      
+      // Normal Command Centre structure holds data in 'papers'
+      if (json.papers) {
+        for (let paperKey in json.papers) {
+          const paper = json.papers[paperKey];
+          const paperTitle = paper.title || paperKey;
+          if (paper.chapters && Array.isArray(paper.chapters)) {
+            paper.chapters.forEach(ch => {
+              importedChapters.push({
+                ...ch,
+                paperName: paperTitle
+              });
+            });
+          }
+        }
+      } else if (Array.isArray(json.chapters)) {
+        // Fallback layout if flat list
+        importedChapters = json.chapters;
+      } else {
+        alert("Unsupported JSON structure. Make sure you are uploading a Command Centre export containing 'papers' or 'chapters'.");
+        return;
+      }
+
+      // Filter to ones that are studied: status is NOT "Not Started"
+      const studiedChapters = importedChapters.filter(ch => {
+        const status = ch.status || '';
+        return status !== "Not Started" && status !== "";
+      });
+
+      if (studiedChapters.length === 0) {
+        alert("The uploaded Command Centre file has no studied chapters (every chapter is 'Not Started'). Nothing to import.");
+        return;
+      }
+
+      // Process merge preview
+      let newChaptersCount = 0;
+      let alreadyTrackedCount = 0;
+      const mergeQueue = [];
+
+      studiedChapters.forEach(importedCh => {
+        const importedName = (importedCh.title || importedCh.name || '').trim();
+        if (!importedName) return;
+
+        // Skip if not in the official syllabus list
+        if (!allSyllabusChapters.has(importedName)) {
+          return;
+        }
+
+        // Check if name is already tracked in our scheduler (case-insensitive)
+        const isTracked = STATE.chapters.some(ourCh => ourCh.name.trim().toLowerCase() === importedName.toLowerCase());
+
+        if (isTracked) {
+          alreadyTrackedCount++;
+        } else {
+          newChaptersCount++;
+          
+          // Calculate study date (last activity date)
+          let lastActivityDate = null;
+          if (importedCh.lastStatusUpdateDate) {
+            lastActivityDate = parseLocalDate(importedCh.lastStatusUpdateDate);
+          }
+          
+          if (importedCh.tests && Array.isArray(importedCh.tests) && importedCh.tests.length > 0) {
+            importedCh.tests.forEach(t => {
+              if (t.date) {
+                const testDate = parseLocalDate(t.date);
+                if (!lastActivityDate || testDate > lastActivityDate) {
+                  lastActivityDate = testDate;
+                }
+              }
+            });
+          }
+
+          // Fallback to today if no date calculated
+          let studyDateStr = getLocalDateString();
+          if (lastActivityDate && !isNaN(lastActivityDate.getTime())) {
+            studyDateStr = getLocalDateString(lastActivityDate);
+          }
+
+          // first due date is studyDate + 1 day
+          const dueDateStr = addDays(studyDateStr, 1);
+
+          // Map paper automatically from SYLLABUS, otherwise fallback to normalized name
+          let matchedPaper = null;
+          for (let paper in SYLLABUS) {
+            if (SYLLABUS[paper].includes(importedName)) {
+              matchedPaper = paper;
+              break;
+            }
+          }
+          if (!matchedPaper) {
+            matchedPaper = normalizePaperName(importedCh.paperName || importedCh.paper || 'Paper 1 – Accounting');
+          }
+
+          mergeQueue.push({
+            id: 'chap_' + Date.now() + Math.random().toString(36).substr(2, 4),
+            name: importedName,
+            paper: matchedPaper,
+            studyDate: studyDateStr,
+            level: 1,
+            dueDate: dueDateStr,
+            consecutiveEasy: 0,
+            lastCompletedDate: null,
+            history: []
+          });
+        }
+      });
+
+      // Show Merge Modal Preview
+      showModal({
+        title: "Import Preview",
+        body: `
+          <p>We found study data in the Command Centre file:</p>
+          <div style="margin: 12px 0; padding: 12px; background: var(--bg-input); border-radius: 10px;">
+            <p style="margin-bottom: 6px;">🆕 <strong>${newChaptersCount} new chapters</strong> will be imported.</p>
+            <p>✓ <strong>${alreadyTrackedCount} chapters</strong> already tracked (skipped to protect progress).</p>
+          </div>
+          <p>Imported chapters will start at Level 1, scheduled relative to their study activity date.</p>
+        `,
+        actionText: "Import Now",
+        onConfirm: () => {
+          if (mergeQueue.length > 0) {
+            STATE.chapters = [...STATE.chapters, ...mergeQueue];
+            saveState(false);
+          }
+          applyMemoryDecay();
+          saveState(true);
+          renderUI();
+          hideModal();
+        }
+      });
+    }
+
+    // Reset Database
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      showModal({
+        title: "Reset Scheduler?",
+        body: `
+          <p style="color: var(--red); font-weight: 600; margin-bottom: 8px;">WARNING: THIS IS IRREVERSIBLE!</p>
+          <p style="margin-bottom: 12px;">This will wipe your entire local database, statistics, and revision history.</p>
+          <p style="margin-bottom: 8px; font-weight: 500;">Type <strong>RESET</strong> below to confirm:</p>
+          <input type="text" class="input-field" id="reset-confirm-input" placeholder="Type RESET here" style="border-color: var(--red);">
+        `,
+        actionText: "Wipe Database",
+        actionClass: "danger",
+        onConfirm: () => {
+          const val = document.getElementById('reset-confirm-input').value.trim();
+          if (val === 'RESET') {
+            STATE.chapters = [];
+            saveState(true);
+            renderUI();
+            hideModal();
+          } else {
+            alert("Confirmation text mismatch. Reset cancelled.");
+          }
+        }
+      });
+    });
+
+    // ==================== APP INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      // Set study date picker default to today
+      document.getElementById('manual-chap-date').value = getLocalDateString();
+      
+      initLocalStorage();
+      populateChaptersDropdown();
+      
+      // Update UI components for Theme representation
+      if (!STATE.darkMode) {
+        document.body.setAttribute('data-theme', 'light');
+        document.getElementById('sun-icon').style.display = 'none';
+        document.getElementById('moon-icon').style.display = 'block';
+      }
+
+      applyMemoryDecay();
+      renderUI();
+    });
+  </script>
+</body>
+</html>
