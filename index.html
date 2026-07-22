@@ -1098,6 +1098,8 @@
           <!-- Grouped syllabus grids populated here -->
         </div>
       </div>
+    </section>
+
     <!-- MODULE 1.5: MOCKS -->
     <section id="screen-mocks" class="app-screen">
       <!-- 1. Next Test Recommendation Panel -->
@@ -1511,6 +1513,9 @@
       } else {
         d = date;
       }
+      if (!d || isNaN(d.getTime())) {
+        d = new Date();
+      }
       const year = d.getFullYear();
       const month = String(d.getMonth() + 1).padStart(2, '0');
       const day = String(d.getDate()).padStart(2, '0');
@@ -1671,6 +1676,38 @@
         } catch (e) {
           console.error("Failed to read from localStorage:", e);
         }
+      }
+      
+      // Ensure all papers (P1, P2, P3, P4) and arrays are defined and correct
+      if (!state) {
+        state = {
+          examDate: "2026-11-15",
+          darkMode: true,
+          papers: JSON.parse(JSON.stringify(defaultSyllabus)),
+          snapshots: [],
+          mocks: []
+        };
+      }
+      if (!state.papers) {
+        state.papers = JSON.parse(JSON.stringify(defaultSyllabus));
+      } else {
+        const paperIds = ["P1", "P2", "P3", "P4"];
+        paperIds.forEach(pId => {
+          if (!state.papers[pId]) {
+            state.papers[pId] = JSON.parse(JSON.stringify(defaultSyllabus[pId]));
+          } else if (!state.papers[pId].chapters || !Array.isArray(state.papers[pId].chapters)) {
+            state.papers[pId].chapters = JSON.parse(JSON.stringify(defaultSyllabus[pId].chapters));
+          }
+        });
+      }
+      if (!state.mocks || !Array.isArray(state.mocks)) {
+        state.mocks = [];
+      }
+      if (!state.snapshots || !Array.isArray(state.snapshots)) {
+        state.snapshots = [];
+      }
+      if (!state.examDate) {
+        state.examDate = "2026-11-15";
       }
       
       // Upgrade state models for scheduler
