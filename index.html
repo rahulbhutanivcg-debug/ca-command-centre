@@ -1628,24 +1628,27 @@
         migrated = true;
       }
       for (const pId in state.papers) {
-        state.papers[pId].chapters.forEach(ch => {
-          if (ch.lastStudiedDate === undefined) {
-            ch.lastStudiedDate = null;
-            ch.revisionStage = 0;
-            ch.nextRevisionDueDate = null;
-            ch.lastDifficultyRating = null;
-            ch.consecutiveEasy = 0;
-            
-            // Bootstrap schedule if already studied in Command Centre
-            if (ch.status && ch.status !== "Not Started") {
-              const activityDate = ch.lastStatusUpdateDate ? getLocalDateString(parseLocalDate(ch.lastStatusUpdateDate)) : getLocalDateString();
-              ch.lastStudiedDate = activityDate;
-              ch.revisionStage = 1;
-              ch.nextRevisionDueDate = addDays(activityDate, 1);
+        const paper = state.papers[pId];
+        if (paper && Array.isArray(paper.chapters)) {
+          paper.chapters.forEach(ch => {
+            if (ch && ch.lastStudiedDate === undefined) {
+              ch.lastStudiedDate = null;
+              ch.revisionStage = 0;
+              ch.nextRevisionDueDate = null;
+              ch.lastDifficultyRating = null;
+              ch.consecutiveEasy = 0;
+              
+              // Bootstrap schedule if already studied in Command Centre
+              if (ch.status && ch.status !== "Not Started") {
+                const activityDate = ch.lastStatusUpdateDate ? getLocalDateString(parseLocalDate(ch.lastStatusUpdateDate)) : getLocalDateString();
+                ch.lastStudiedDate = activityDate;
+                ch.revisionStage = 1;
+                ch.nextRevisionDueDate = addDays(activityDate, 1);
+              }
+              migrated = true;
             }
-            migrated = true;
-          }
-        });
+          });
+        }
       }
       if (migrated) {
         saveStateSilently();
@@ -1721,11 +1724,20 @@
 
     // INTERACTIVE SCORE/ACCURACY CALCULATIONS
     function calculateChapterScore(chapter) {
-      const confidenceWeight = chapter.confidence * 20; // Range: 20 to 100
+      if (!chapter) {
+        return {
+          score: 0,
+          isUntested: true,
+          decayPoints: 0,
+          daysSinceLastActivity: 0,
+          weightedTestAccuracy: 0
+        };
+      }
+      const confidence = typeof chapter.confidence === 'number' ? chapter.confidence : 1;
+      const confidenceWeight = confidence * 20; // Range: 20 to 100
       
       const tests = chapter.tests || [];
-      // Ensure they are sorted oldest to newest by parsing the dates safely
-      const sortedTests = [...tests].sort((a, b) => parseLocalDate(a.date) - parseLocalDate(b.date));
+      const sortedTests = [...tests].sort((a, b) => parseLocalDate(a ? a.date : null) - parseLocalDate(b ? b.date : null));
       const n = sortedTests.length;
       
       let weightedTestAccuracy = 0;
@@ -1733,20 +1745,20 @@
       
       if (!isUntested) {
         if (n === 1) {
-          weightedTestAccuracy = sortedTests[0].attempted > 0 
+          weightedTestAccuracy = sortedTests[0] && sortedTests[0].attempted > 0 
             ? (sortedTests[0].correct / sortedTests[0].attempted) * 100 
             : 0;
         } else if (n === 2) {
-          const acc0 = sortedTests[0].attempted > 0 ? (sortedTests[0].correct / sortedTests[0].attempted) * 100 : 0;
-          const acc1 = sortedTests[1].attempted > 0 ? (sortedTests[1].correct / sortedTests[1].attempted) * 100 : 0;
+          const acc0 = sortedTests[0] && sortedTests[0].attempted > 0 ? (sortedTests[0].correct / sortedTests[0].attempted) * 100 : 0;
+          const acc1 = sortedTests[1] && sortedTests[1].attempted > 0 ? (sortedTests[1].correct / sortedTests[1].attempted) * 100 : 0;
           weightedTestAccuracy = (acc1 * 3 + acc0 * 2) / 5;
         } else {
           // Last is weight 3, Second Last is weight 2, others weight 1
-          const accLast = sortedTests[n-1].attempted > 0 ? (sortedTests[n-1].correct / sortedTests[n-1].attempted) * 100 : 0;
-          const accSecondLast = sortedTests[n-2].attempted > 0 ? (sortedTests[n-2].correct / sortedTests[n-2].attempted) * 100 : 0;
+          const accLast = sortedTests[n-1] && sortedTests[n-1].attempted > 0 ? (sortedTests[n-1].correct / sortedTests[n-1].attempted) * 100 : 0;
+          const accSecondLast = sortedTests[n-2] && sortedTests[n-2].attempted > 0 ? (sortedTests[n-2].correct / sortedTests[n-2].attempted) * 100 : 0;
           let sumOlderAcc = 0;
           for (let i = 0; i < n - 2; i++) {
-            sumOlderAcc += sortedTests[i].attempted > 0 ? (sortedTests[i].correct / sortedTests[i].attempted) * 100 : 0;
+            sumOlderAcc += sortedTests[i] && sortedTests[i].attempted > 0 ? (sortedTests[i].correct / sortedTests[i].attempted) * 100 : 0;
           }
           weightedTestAccuracy = (accLast * 3 + accSecondLast * 2 + sumOlderAcc) / (5 + (n - 2));
         }
@@ -1763,9 +1775,11 @@
       // Find last activity date
       let lastActivityDate = parseLocalDate(chapter.lastStatusUpdateDate || new Date());
       sortedTests.forEach(t => {
-        const testD = parseLocalDate(t.date);
-        if (testD > lastActivityDate) {
-          lastActivityDate = testD;
+        if (t) {
+          const testD = parseLocalDate(t.date);
+          if (testD > lastActivityDate) {
+            lastActivityDate = testD;
+          }
         }
       });
       
@@ -1792,17 +1806,18 @@
     }
 
     function getZone(score) {
-      if (score < 50) return "red";
-      if (score < 70) return "yellow";
+      const val = isNaN(score) ? 0 : score;
+      if (val < 50) return "red";
+      if (val < 70) return "yellow";
       return "green";
     }
 
     // PAPER AND OVERALL METRICS
     function getPaperMetrics(paperId) {
       const paper = state.papers[paperId];
-      if (!paper) return { score: 0, completed: 0, total: 0 };
+      if (!paper || !Array.isArray(paper.chapters)) return { score: 0, completed: 0, total: 0 };
       
-      const activeChapters = paper.chapters.filter(c => c.visible !== false);
+      const activeChapters = paper.chapters.filter(c => c && c.visible !== false);
       const total = activeChapters.length;
       if (total === 0) return { score: 0, completed: 0, total: 0 };
       
@@ -1811,7 +1826,7 @@
       
       activeChapters.forEach(ch => {
         const chMetrics = calculateChapterScore(ch);
-        sumScores += chMetrics.score;
+        sumScores += isNaN(chMetrics.score) ? 0 : chMetrics.score;
         if (ch.status !== "Not Started") {
           completedCount++;
         }
@@ -1829,11 +1844,15 @@
       let totalChapters = 0;
       
       for (const pId in state.papers) {
-        const activeChapters = state.papers[pId].chapters.filter(c => c.visible !== false);
-        activeChapters.forEach(ch => {
-          sumScores += calculateChapterScore(ch).score;
-          totalChapters++;
-        });
+        const paper = state.papers[pId];
+        if (paper && Array.isArray(paper.chapters)) {
+          const activeChapters = paper.chapters.filter(c => c && c.visible !== false);
+          activeChapters.forEach(ch => {
+            const chMetrics = calculateChapterScore(ch);
+            sumScores += isNaN(chMetrics.score) ? 0 : chMetrics.score;
+            totalChapters++;
+          });
+        }
       }
       
       return totalChapters > 0 ? Math.round((sumScores / totalChapters) * 10) / 10 : 0;
@@ -2041,6 +2060,7 @@
     function renderDashboard() {
       // 1. Render Paper Cards
       const papersGrid = document.getElementById("dashboard-papers-grid");
+      if (!papersGrid) return;
       papersGrid.innerHTML = "";
       
       const papersMeta = [
@@ -2054,15 +2074,14 @@
         const metrics = getPaperMetrics(pm.id);
         const radius = 20;
         const circ = 2 * Math.PI * radius; // 125.66
-        const offset = circ - (metrics.score / 100) * circ;
-        const color = getZone(metrics.score);
+        const score = isNaN(metrics.score) ? 0 : metrics.score;
+        const offset = circ - (score / 100) * circ;
+        const color = getZone(score);
         const strokeColor = `var(--${color})`;
         
         const card = document.createElement("div");
         card.className = "paper-card card";
         card.onclick = () => {
-          // Open Settings or jump to the paper's syllabus editor if tapped, or modal? 
-          // Best to scroll down to heatmap or open settings. Here, we scroll to its heatmap.
           const element = document.getElementById(`heatmap-head-${pm.id}`);
           if (element) {
             element.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2081,7 +2100,7 @@
               <circle class="progress-ring-fg" stroke="${strokeColor}" stroke-width="4.5" fill="transparent" r="${radius}" cx="25" cy="25" 
                 stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />
             </svg>
-            <div class="progress-ring-label" style="color: ${strokeColor};">${Math.round(metrics.score)}%</div>
+            <div class="progress-ring-label" style="color: ${strokeColor};">${Math.round(score)}%</div>
           </div>
         `;
         papersGrid.appendChild(card);
@@ -2089,157 +2108,158 @@
       
       // 2. Render Focus Now list (Top 5 weakest chapters)
       const focusList = document.getElementById("focus-list");
-      focusList.innerHTML = "";
-      
-      let allActiveChapters = [];
-      for (const pId in state.papers) {
-        const paper = state.papers[pId];
-        paper.chapters.forEach((ch, idx) => {
-          // Focus Now excludes status "Not Started" and hidden chapters
-          if (ch.visible !== false && ch.status !== "Not Started") {
-            const chMetrics = calculateChapterScore(ch);
-            allActiveChapters.push({
-              paperId: pId,
-              paperTitle: paper.title,
-              chapter: ch,
-              metrics: chMetrics,
-              chapterIndex: idx
+      if (focusList) {
+        focusList.innerHTML = "";
+        
+        let allActiveChapters = [];
+        for (const pId in state.papers) {
+          const paper = state.papers[pId];
+          if (paper && Array.isArray(paper.chapters)) {
+            paper.chapters.forEach((ch, idx) => {
+              if (ch && ch.visible !== false && ch.status !== "Not Started") {
+                const chMetrics = calculateChapterScore(ch);
+                allActiveChapters.push({
+                  paperId: pId,
+                  paperTitle: paper.title || pId,
+                  chapter: ch,
+                  metrics: chMetrics,
+                  chapterIndex: idx
+                });
+              }
             });
           }
-        });
-      }
-      
-      // Sort by score ascending, then by confidence ascending
-      allActiveChapters.sort((a, b) => {
-        if (a.metrics.score !== b.metrics.score) {
-          return a.metrics.score - b.metrics.score;
         }
-        return a.chapter.confidence - b.chapter.confidence;
-      });
-      
-      const top5 = allActiveChapters.slice(0, 5);
-      
-      if (top5.length === 0) {
-        focusList.innerHTML = `
-          <div class="empty-state" style="padding: 1rem 0;">
-            <p>No studied chapters yet. Mark some chapters as studied to see focus tasks!</p>
-          </div>
-        `;
-      } else {
-        top5.forEach(item => {
-          const ch = item.chapter;
-          const paperCode = item.paperId;
-          const scoreStr = item.metrics.isUntested ? "Untested" : `${item.metrics.score}%`;
-          const scoreColor = item.metrics.isUntested ? "var(--text-muted)" : `var(--${getZone(item.metrics.score)})`;
-          
-          // Action rule selection
-          let actionLine = "Revise and test";
-          const hasTests = ch.tests && ch.tests.length > 0;
-          const scoreVal = item.metrics.score;
-          const isDecayed = item.metrics.decayPoints > 0;
-          
-          if (!hasTests) {
-            actionLine = "Take a chapter test";
-          } else if (scoreVal < 50) {
-            actionLine = "Restudy, then retest";
-          } else if (scoreVal >= 50 && scoreVal < 70) {
-            actionLine = "Revise + 20 MCQs";
-          } else if (scoreVal >= 70 && isDecayed) {
-            actionLine = "Quick revision to refresh";
-          } else {
-            actionLine = "Mastered! Keep it up";
+        
+        allActiveChapters.sort((a, b) => {
+          if (a.metrics.score !== b.metrics.score) {
+            return a.metrics.score - b.metrics.score;
           }
-          
-          const row = document.createElement("div");
-          row.className = "focus-item";
-          row.style.borderLeftColor = scoreColor;
-          row.onclick = () => openChapterModal(item.paperId, ch.id);
-          
-          row.innerHTML = `
-            <div class="focus-left">
-              <div class="focus-chapter-title">${paperCode}.${item.chapterIndex + 1}: ${ch.title}</div>
-              <div class="focus-action-line">${actionLine}</div>
-            </div>
-            <div class="focus-score" style="background-color: ${item.metrics.isUntested ? 'var(--grey-bg)' : `var(--${getZone(item.metrics.score)}-bg)`}; color: ${scoreColor};">
-              ${scoreStr}
+          return (a.chapter.confidence || 1) - (b.chapter.confidence || 1);
+        });
+        
+        const top5 = allActiveChapters.slice(0, 5);
+        
+        if (top5.length === 0) {
+          focusList.innerHTML = `
+            <div class="empty-state" style="padding: 1rem 0;">
+              <p>No studied chapters yet. Mark some chapters as studied to see focus tasks!</p>
             </div>
           `;
-          focusList.appendChild(row);
-        });
+        } else {
+          top5.forEach(item => {
+            const ch = item.chapter;
+            const paperCode = item.paperId;
+            const scoreStr = item.metrics.isUntested ? "Untested" : `${item.metrics.score}%`;
+            const scoreColor = item.metrics.isUntested ? "var(--text-muted)" : `var(--${getZone(item.metrics.score)})`;
+            
+            let actionLine = "Revise and test";
+            const hasTests = ch.tests && ch.tests.length > 0;
+            const scoreVal = item.metrics.score;
+            const isDecayed = item.metrics.decayPoints > 0;
+            
+            if (!hasTests) {
+              actionLine = "Take a chapter test";
+            } else if (scoreVal < 50) {
+              actionLine = "Restudy, then retest";
+            } else if (scoreVal >= 50 && scoreVal < 70) {
+              actionLine = "Revise + 20 MCQs";
+            } else if (scoreVal >= 70 && isDecayed) {
+              actionLine = "Quick revision to refresh";
+            } else {
+              actionLine = "Mastered! Keep it up";
+            }
+            
+            const row = document.createElement("div");
+            row.className = "focus-item";
+            row.style.borderLeftColor = scoreColor;
+            row.onclick = () => openChapterModal(item.paperId, ch.id);
+            
+            row.innerHTML = `
+              <div class="focus-left">
+                <div class="focus-chapter-title">${paperCode}.${item.chapterIndex + 1}: ${ch.title || ""}</div>
+                <div class="focus-action-line">${actionLine}</div>
+              </div>
+              <div class="focus-score" style="background-color: ${item.metrics.isUntested ? 'var(--grey-bg)' : `var(--${getZone(item.metrics.score)}-bg)`}; color: ${scoreColor};">
+                ${scoreStr}
+              </div>
+            `;
+            focusList.appendChild(row);
+          });
+        }
       }
       
       // 3. Render Heatmaps
       const heatmapsContainer = document.getElementById("heatmaps-container");
-      heatmapsContainer.innerHTML = "";
-      
-      for (const pId in state.papers) {
-        const paper = state.papers[pId];
-        const activeChapters = paper.chapters.filter(c => c.visible !== false);
+      if (heatmapsContainer) {
+        heatmapsContainer.innerHTML = "";
         
-        if (activeChapters.length === 0) continue;
-        
-        const paperMetrics = getPaperMetrics(pId);
-        
-        const section = document.createElement("div");
-        section.innerHTML = `
-          <div class="heatmap-header" id="heatmap-head-${pId}">${paper.title} (${Math.round(paperMetrics.score)}% Readiness)</div>
-        `;
-        
-        const grid = document.createElement("div");
-        grid.className = "heatmap-grid";
-        
-        paper.chapters.forEach((ch, idx) => {
-          if (ch.visible === false) return; // skip hidden
+        for (const pId in state.papers) {
+          const paper = state.papers[pId];
+          if (!paper || !Array.isArray(paper.chapters)) continue;
           
-          const chMetrics = calculateChapterScore(ch);
-          let tileClass = "zone-grey";
-          if (ch.status !== "Not Started" || chMetrics.isUntested === false) {
-            tileClass = `zone-${getZone(chMetrics.score)}`;
-          }
+          const activeChapters = paper.chapters.filter(c => c && c.visible !== false);
+          if (activeChapters.length === 0) continue;
           
-          const tile = document.createElement("div");
-          tile.className = `heatmap-tile ${tileClass}`;
-          tile.textContent = idx + 1;
-          tile.onclick = () => openChapterModal(pId, ch.id);
+          const paperMetrics = getPaperMetrics(pId);
           
-          // Tooltip description
-          let titleTooltip = `${ch.title}\nStatus: ${ch.status}\nConfidence: ${ch.confidence} Stars`;
-          if (chMetrics.isUntested) {
-            titleTooltip += `\nScore: ${Math.round(chMetrics.score)}% (Untested badge)`;
-          } else {
-            titleTooltip += `\nScore: ${Math.round(chMetrics.score)}% (Accuracy: ${chMetrics.weightedTestAccuracy}%)`;
-          }
-          if (chMetrics.decayPoints > 0) {
-            titleTooltip += `\nDecay penalty: -${chMetrics.decayPoints} pts (${chMetrics.daysSinceLastActivity} days inactive)`;
-          }
-          tile.title = titleTooltip;
+          const section = document.createElement("div");
+          section.innerHTML = `
+            <div class="heatmap-header" id="heatmap-head-${pId}">${paper.title || pId} (${Math.round(paperMetrics.score)}% Readiness)</div>
+          `;
           
-          // Dotted badge indicating untested soft scores on studied materials
-          if (chMetrics.isUntested && ch.status !== "Not Started") {
-            const badgeDot = document.createElement("div");
-            badgeDot.className = "tile-badge";
-            tile.appendChild(badgeDot);
-          }
+          const grid = document.createElement("div");
+          grid.className = "heatmap-grid";
           
-          // Badge indicating revision due/overdue
-          if (ch.nextRevisionDueDate && ch.status !== "Not Started") {
-            const todayStr = getLocalDateString();
-            if (ch.nextRevisionDueDate < todayStr) {
-              const overdueDot = document.createElement("div");
-              overdueDot.className = "tile-overdue-badge";
-              tile.appendChild(overdueDot);
-            } else if (ch.nextRevisionDueDate === todayStr) {
-              const dueDot = document.createElement("div");
-              dueDot.className = "tile-due-badge";
-              tile.appendChild(dueDot);
+          paper.chapters.forEach((ch, idx) => {
+            if (!ch || ch.visible === false) return; // skip hidden
+            
+            const chMetrics = calculateChapterScore(ch);
+            let tileClass = "zone-grey";
+            if (ch.status !== "Not Started" || chMetrics.isUntested === false) {
+              tileClass = `zone-${getZone(chMetrics.score)}`;
             }
-          }
+            
+            const tile = document.createElement("div");
+            tile.className = `heatmap-tile ${tileClass}`;
+            tile.textContent = idx + 1;
+            tile.onclick = () => openChapterModal(pId, ch.id);
+            
+            let titleTooltip = `${ch.title || ""}\nStatus: ${ch.status || ""}\nConfidence: ${ch.confidence || 1} Stars`;
+            if (chMetrics.isUntested) {
+              titleTooltip += `\nScore: ${Math.round(chMetrics.score)}% (Untested badge)`;
+            } else {
+              titleTooltip += `\nScore: ${Math.round(chMetrics.score)}% (Accuracy: ${chMetrics.weightedTestAccuracy}%)`;
+            }
+            if (chMetrics.decayPoints > 0) {
+              titleTooltip += `\nDecay penalty: -${chMetrics.decayPoints} pts (${chMetrics.daysSinceLastActivity} days inactive)`;
+            }
+            tile.title = titleTooltip;
+            
+            if (chMetrics.isUntested && ch.status !== "Not Started") {
+              const badgeDot = document.createElement("div");
+              badgeDot.className = "tile-badge";
+              tile.appendChild(badgeDot);
+            }
+            
+            if (ch.nextRevisionDueDate && ch.status !== "Not Started") {
+              const todayStr = getLocalDateString();
+              if (ch.nextRevisionDueDate < todayStr) {
+                const overdueDot = document.createElement("div");
+                overdueDot.className = "tile-overdue-badge";
+                tile.appendChild(overdueDot);
+              } else if (ch.nextRevisionDueDate === todayStr) {
+                const dueDot = document.createElement("div");
+                dueDot.className = "tile-due-badge";
+                tile.appendChild(dueDot);
+              }
+            }
+            
+            grid.appendChild(tile);
+          });
           
-          grid.appendChild(tile);
-        });
-        
-        section.appendChild(grid);
-        heatmapsContainer.appendChild(section);
+          section.appendChild(grid);
+          heatmapsContainer.appendChild(section);
+        }
       }
     }
 
@@ -2835,20 +2855,23 @@
       let decayedCount = 0;
       
       for (const pId in state.papers) {
-        state.papers[pId].chapters.forEach(ch => {
-          if (ch.nextRevisionDueDate && ch.status !== "Not Started" && ch.visible !== false) {
-            const daysOverdue = getDaysBetween(ch.nextRevisionDueDate, todayStr);
-            if (daysOverdue > 7) {
-              const oldStage = ch.revisionStage || 1;
-              ch.revisionStage = Math.max(1, oldStage - 1);
-              ch.nextRevisionDueDate = todayStr; // reset due date to today
-              ch.consecutiveEasy = 0;
-              ch.lastDifficultyRating = "Decayed";
-              ch.lastStatusUpdateDate = new Date().toISOString(); // resets score decay countdown
-              decayedCount++;
+        const paper = state.papers[pId];
+        if (paper && Array.isArray(paper.chapters)) {
+          paper.chapters.forEach(ch => {
+            if (ch && ch.nextRevisionDueDate && ch.status !== "Not Started" && ch.visible !== false) {
+              const daysOverdue = getDaysBetween(ch.nextRevisionDueDate, todayStr);
+              if (daysOverdue > 7) {
+                const oldStage = ch.revisionStage || 1;
+                ch.revisionStage = Math.max(1, oldStage - 1);
+                ch.nextRevisionDueDate = todayStr; // reset due date to today
+                ch.consecutiveEasy = 0;
+                ch.lastDifficultyRating = "Decayed";
+                ch.lastStatusUpdateDate = new Date().toISOString(); // resets score decay countdown
+                decayedCount++;
+              }
             }
-          }
-        });
+          });
+        }
       }
       
       if (decayedCount > 0) {
@@ -2920,17 +2943,19 @@
 
       for (const pId in state.papers) {
         const paper = state.papers[pId];
-        paper.chapters.forEach(ch => {
-          if (ch.visible !== false && ch.status !== "Not Started" && ch.nextRevisionDueDate) {
-            if (ch.nextRevisionDueDate <= todayStr) {
-              dueChapters.push({
-                paperId: pId,
-                paperTitle: paper.title,
-                chapter: ch
-              });
+        if (paper && Array.isArray(paper.chapters)) {
+          paper.chapters.forEach(ch => {
+            if (ch && ch.visible !== false && ch.status !== "Not Started" && ch.nextRevisionDueDate) {
+              if (ch.nextRevisionDueDate <= todayStr) {
+                dueChapters.push({
+                  paperId: pId,
+                  paperTitle: paper.title || pId,
+                  chapter: ch
+                });
+              }
             }
-          }
-        });
+          });
+        }
       }
 
       // Sort: Overdue first, then today's due, then alphabetically
@@ -2939,7 +2964,7 @@
         const dueB = b.chapter.nextRevisionDueDate;
         if (dueA < dueB) return -1;
         if (dueA > dueB) return 1;
-        return a.chapter.title.localeCompare(b.chapter.title);
+        return (a.chapter.title || "").localeCompare(b.chapter.title || "");
       });
 
       badge.textContent = dueChapters.length;
@@ -2973,7 +2998,7 @@
         }
 
         const stageLabel = STAGE_LABELS[ch.revisionStage || 1];
-        const paperShortName = item.paperTitle.replace(/Paper \d\s*[\-\–]\s*/, '');
+        const paperShortName = (item.paperTitle || "").replace(/Paper \d\s*[\-\–]\s*/, '');
         
         html += `
           <div class="card ${isOverdue ? 'overdue' : ''}" style="padding: 1.1rem; margin-bottom: 0.75rem;">
@@ -2981,10 +3006,10 @@
               <span style="font-size: 0.75rem; font-weight: 700; color: var(--accent-color); text-transform: uppercase;">${pId} – ${paperShortName}</span>
               ${dueBadgeHtml}
             </div>
-            <h4 style="font-size: 0.95rem; margin-bottom: 0.25rem;">${ch.title}</h4>
+            <h4 style="font-size: 0.95rem; margin-bottom: 0.25rem;">${ch.title || ""}</h4>
             <div class="today-card-meta">
               <span class="badge badge-untested" style="font-size: 0.65rem;">${stageLabel}</span>
-              <span style="font-size: 0.7rem; color: var(--text-muted);">Studied: ${ch.lastStudiedDate}</span>
+              <span style="font-size: 0.7rem; color: var(--text-muted);">Studied: ${ch.lastStudiedDate || ""}</span>
             </div>
             <div class="revision-action-group">
               <button class="rev-btn btn-easy" onclick="rateRevision('${pId}', '${ch.id}', 'Easy')">
@@ -3011,10 +3036,6 @@
       document.getElementById("modal-reset-2").style.display = "none";
     }
 
-    function closeResetModal2() {
-      document.getElementById("modal-reset-2").style.display = "none";
-    }
-
     // MOCK TEST RENDERERS & LOGIC
     function renderMockTests() {
       renderMockRecommendations();
@@ -3035,19 +3056,19 @@
 
       paperIds.forEach(pId => {
         const paper = state.papers[pId];
-        if (!paper) return;
+        if (!paper || !Array.isArray(paper.chapters)) return;
 
-        const activeChapters = paper.chapters.filter(c => c.visible !== false);
+        const activeChapters = paper.chapters.filter(c => c && c.visible !== false);
         let weakChapters = [];
 
         activeChapters.forEach(ch => {
           const scoreMetrics = calculateChapterScore(ch);
           if (scoreMetrics.score < 60) {
-            weakChapters.push(ch.title);
+            weakChapters.push(ch.title || "");
           }
         });
 
-        const paperShortName = paper.title.split('–')[1] || paper.title;
+        const paperShortName = (paper.title || "").split('–')[1] || paper.title || pId;
 
         if (weakChapters.length > 0) {
           overallReady = false;
